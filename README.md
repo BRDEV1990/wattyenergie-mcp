@@ -4,7 +4,7 @@ Public integration material only, at https://github.com/BRDEV1990/wattyenergie-m
 
 ## Release status
 
-The 3.0.0 catalogue describes the prepared 28-tool release, not proof that it is deployed. On 4 December 2026 the public endpoint was independently checked as 2.0.0 with 11 tools. The initial Registry submission therefore uses `registry/live-server.json` (2.0.0). The publishing workflow refuses a release whose version differs from the live endpoint. Check `/mcp/health` and `tools/list` for the authoritative current deployment. Directory submission and acceptance are separate.
+The 3.0.0 catalogue describes the prepared 28-tool release, not proof that it is deployed. On 4 December 2026 the public endpoint was independently checked as 2.0.0 with 11 tools. Version 2.0.0 was actually published and independently verified as active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.BRDEV1990%2Fwattyenergie) at 21:11 UTC on that date, using `registry/live-server.json`. The publishing workflow refuses a release whose version differs from the live endpoint. Check `/mcp/health` and `tools/list` for the authoritative current deployment. This Registry entry is not ChatGPT App Directory approval or acceptance by other directories.
 
 - Endpoint: https://www.wattyenergie.nl/mcp
 - Protocol: Streamable HTTP, remote-only, stateless, no npm install.

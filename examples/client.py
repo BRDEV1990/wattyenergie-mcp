@@ -47,13 +47,23 @@ if __name__ == "__main__":
     rpc("notifications/initialized", {})
     tools = rpc("tools/list", {}, 2)
     print(f"Connected: {len(tools['tools'])} tools")
-    result = rpc("tools/call", {
-        "name": "compare_heating_costs",
-        "arguments": {"useful_heat_kwh": 9000, "electricity_all_in_per_kwh": .3,
-                      "gas_all_in_per_m3": 1.2, "heat_pump_cop": 3,
-                      "boiler_efficiency": .9, "gas_energy_kwh_per_m3": 10},
-    }, 3)
-    assert not result.get("isError", False)
-    assert result["structuredContent"]["electricity_cost_eur"] == 900
-    assert result["structuredContent"]["gas_cost_eur"] == 1200
-    print("Synthetic heating example passed; not a current supplier offer.")
+    names = {tool["name"] for tool in tools["tools"]}
+    if "compare_heating_costs" in names:
+        result = rpc("tools/call", {
+            "name": "compare_heating_costs",
+            "arguments": {"useful_heat_kwh": 9000, "electricity_all_in_per_kwh": .3,
+                          "gas_all_in_per_m3": 1.2, "heat_pump_cop": 3,
+                          "boiler_efficiency": .9, "gas_energy_kwh_per_m3": 10},
+        }, 3)
+        assert not result.get("isError", False)
+        assert result["structuredContent"]["electricity_cost_eur"] == 900
+        assert result["structuredContent"]["gas_cost_eur"] == 1200
+        print("Synthetic heating example passed; not a current supplier offer.")
+    else:
+        print("Heating tool is not published here; requesting the available tax tool.")
+        if "get_energy_tax_rates" not in names:
+            raise RuntimeError("This endpoint does not advertise the example's tax tool.")
+        result = rpc("tools/call", {"name": "get_energy_tax_rates",
+                                   "arguments": {"year": 2026}}, 3)
+        assert not result.get("isError", False)
+        print("Retrieved the published 2026 tax response; this is not a supplier offer.")
