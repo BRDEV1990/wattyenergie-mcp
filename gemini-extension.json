@@ -1,0 +1,10 @@
+{
+  "name": "wattyenergie",
+  "version": "1.0.0",
+  "description": "Compare Dutch household energy contracts and calculate all-in costs with WattyEnergie's public remote MCP service.",
+  "mcpServers": {
+    "wattyenergie": {
+      "httpUrl": "https://www.wattyenergie.nl/mcp"
+    }
+  }
+}

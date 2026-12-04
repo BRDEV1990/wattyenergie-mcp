@@ -36,6 +36,16 @@ Example remote config (for clients supporting this format):
 
 Review the current client documentation; this is not a universal configuration format. For SDK integration see `examples/client.mjs`.
 
+### Gemini CLI extension
+
+The root `gemini-extension.json` follows the official [extension format](https://geminicli.com/docs/extensions/reference/) and [Streamable HTTP configuration](https://geminicli.com/docs/tools/mcp-server/). For supported Gemini CLI accounts, install with the documented Git repository command:
+
+```sh
+gemini extensions install https://github.com/BRDEV1990/wattyenergie-mcp
+```
+
+Review and accept the client's normal installation and tool-use confirmations. This configuration does not bypass them and needs no Watty API key or local Watty npm package. The extension version is independent of the hosted server version. Adding the official discovery topic requests the gallery's daily crawl; it does not prove gallery acceptance. Google's documentation currently notes that unpaid-tier/Google One users have transitioned to Antigravity CLI, so do not assume this legacy CLI command works in Antigravity or for every Google account.
+
 TypeScript SDK and dependency-free Python examples are included separately, along with the JSON-RPC initialization flow and clearly labelled synthetic answers. The Python example is specific to this stateless endpoint; prefer the current official SDK for general integrations. Exact tool parameters are in `generated/tools.json`; the public HTTP specification is in `generated/openapi.json`. Release changes are in `CHANGELOG.md`.
 
 ## Contract analysis and alerts
