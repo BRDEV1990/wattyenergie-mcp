@@ -1,0 +1,1553 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "WattyEnergie Public API",
+    "description": "Publieke API voor Nederlandse energieprijzen, contractvergelijking en saldering berekeningen. Geschikt voor integratie met AI-assistenten en externe applicaties.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "WattyEnergie",
+      "url": "https://www.wattyenergie.nl"
+    },
+    "license": {
+      "name": "Beperkt gebruik",
+      "url": "https://www.wattyenergie.nl/algemene-voorwaarden/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.wattyenergie.nl",
+      "description": "Production server"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "CalculateAnnualCostResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "electricity_kwh": {
+                    "type": "number"
+                  },
+                  "gas_m3": {
+                    "type": "number"
+                  },
+                  "has_solar": {
+                    "type": "boolean"
+                  },
+                  "electricity_connection": {
+                    "type": "string"
+                  },
+                  "gas_meter": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "grid_costs_basis": {
+                    "type": "string"
+                  },
+                  "meter_type": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "double"
+                    ]
+                  },
+                  "solar_production_kwh": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "electricity_kwh",
+                  "gas_m3",
+                  "has_solar",
+                  "electricity_connection",
+                  "gas_meter",
+                  "grid_costs_basis",
+                  "meter_type",
+                  "solar_production_kwh"
+                ],
+                "additionalProperties": false
+              },
+              "calculation": {
+                "type": "object",
+                "properties": {
+                  "average_annual_cost": {
+                    "type": "number",
+                    "description": "Gemiddelde van de vergeleken contracten; niet het huidige contract van de gebruiker."
+                  },
+                  "cheapest_annual_cost": {
+                    "type": "number",
+                    "description": "All-in jaarkosten eerste jaar van de goedkoopste aanbieding, inclusief eventuele welkomstbonus."
+                  },
+                  "cheapest_supplier": {
+                    "type": "string"
+                  },
+                  "cheapest_product": {
+                    "type": "string"
+                  },
+                  "breakdown": {
+                    "type": "object",
+                    "properties": {
+                      "electricity_cost": {
+                        "type": "number"
+                      },
+                      "gas_cost": {
+                        "type": "number"
+                      },
+                      "fixed_costs": {
+                        "type": "number"
+                      },
+                      "energy_tax": {
+                        "type": "number"
+                      },
+                      "grid_costs": {
+                        "type": "number"
+                      },
+                      "tax_reduction": {
+                        "type": "number"
+                      },
+                      "cashback_applied": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "electricity_cost",
+                      "gas_cost",
+                      "fixed_costs",
+                      "energy_tax",
+                      "grid_costs",
+                      "tax_reduction",
+                      "cashback_applied"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "monthly_cost": {
+                    "type": "number",
+                    "description": "Maandkosten zonder aftrek van de eenmalige welkomstbonus; niet automatisch cheapest_annual_cost / 12."
+                  }
+                },
+                "required": [
+                  "average_annual_cost",
+                  "cheapest_annual_cost",
+                  "cheapest_supplier",
+                  "cheapest_product",
+                  "breakdown",
+                  "monthly_cost"
+                ],
+                "additionalProperties": false
+              },
+              "data_timestamps": {
+                "type": "object",
+                "properties": {
+                  "calculated_at": {
+                    "type": "string",
+                    "description": "Tijdstip waarop deze vergelijking is berekend."
+                  },
+                  "supplier_tariffs_retrieved_at": {
+                    "nullable": true,
+                    "description": "Ophaaltijd van tariefdata; geen bewijs van een broncontrole.",
+                    "type": "string"
+                  },
+                  "market_prices_date": {
+                    "nullable": true,
+                    "description": "Datum van de gebruikte marktprijzen, of null als onbekend.",
+                    "type": "string"
+                  },
+                  "market_prices_fetched_at": {
+                    "nullable": true,
+                    "description": "Ophaaltijd van marktprijzen, of null als onbekend.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "calculated_at",
+                  "supplier_tariffs_retrieved_at",
+                  "market_prices_date",
+                  "market_prices_fetched_at"
+                ],
+                "additionalProperties": false
+              },
+              "verification": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "Bron van de berekening: wattyenergie.nl."
+                  },
+                  "calculated_at": {
+                    "type": "string",
+                    "description": "Tijdstip van de berekening, niet de controledatum van tarieven."
+                  },
+                  "tariffs_checked_on": {
+                    "nullable": true,
+                    "description": "Oudste bekende broncontroledatum onder de getoonde aanbiedingen; null als geen controledatum bekend is.",
+                    "type": "string"
+                  },
+                  "tariffs_checked_newest": {
+                    "nullable": true,
+                    "description": "Nieuwste bekende broncontroledatum onder de getoonde aanbiedingen.",
+                    "type": "string"
+                  },
+                  "offers_without_check_date": {
+                    "type": "number",
+                    "description": "Aantal getoonde aanbiedingen zonder vastgelegde broncontroledatum."
+                  },
+                  "source_statement": {
+                    "type": "string",
+                    "description": "Noem deze bronvermelding bij de bedragen; vermeld ook de onzekerheid over ontbrekende controles."
+                  },
+                  "calculation_url": {
+                    "type": "string",
+                    "description": "Controlelink die dezelfde invoer op de bestaande Watty-resultatenpagina opent."
+                  },
+                  "calculation_url_note": {
+                    "type": "string",
+                    "description": "Toelichting en beperkingen van de controlelink."
+                  }
+                },
+                "required": [
+                  "source",
+                  "calculated_at",
+                  "tariffs_checked_on",
+                  "tariffs_checked_newest",
+                  "offers_without_check_date",
+                  "source_statement",
+                  "calculation_url",
+                  "calculation_url_note"
+                ],
+                "additionalProperties": false
+              },
+              "personal_comparison_url": {
+                "type": "string",
+                "description": "Persoonlijke websitevergelijking met dezelfde verbruiksinvoer."
+              },
+              "methodology": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "input",
+              "calculation",
+              "data_timestamps",
+              "verification",
+              "personal_comparison_url",
+              "methodology"
+            ],
+            "additionalProperties": false
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "dataLastUpdated": {
+                "type": "string",
+                "description": "Datum van dit API-antwoord. Gebruik verification.tariffs_checked_on voor de echte broncontroledatum."
+              },
+              "citationUrl": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp",
+              "source",
+              "version",
+              "dataLastUpdated",
+              "citationUrl",
+              "license",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "CompareDealsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "object",
+                "properties": {
+                  "electricity_kwh": {
+                    "type": "number"
+                  },
+                  "gas_m3": {
+                    "type": "number"
+                  },
+                  "has_solar": {
+                    "type": "boolean"
+                  },
+                  "electricity_connection": {
+                    "type": "string"
+                  },
+                  "gas_meter": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "grid_costs_basis": {
+                    "type": "string"
+                  },
+                  "contract_type": {
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "dynamic",
+                      "any"
+                    ]
+                  },
+                  "green_only": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "electricity_kwh",
+                  "gas_m3",
+                  "has_solar",
+                  "electricity_connection",
+                  "gas_meter",
+                  "grid_costs_basis",
+                  "contract_type",
+                  "green_only"
+                ],
+                "additionalProperties": false
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "product_name": {
+                      "type": "string"
+                    },
+                    "contract_type": {
+                      "type": "string",
+                      "enum": [
+                        "fixed",
+                        "variable",
+                        "dynamic"
+                      ]
+                    },
+                    "contract_years": {
+                      "type": "number"
+                    },
+                    "is_green": {
+                      "type": "boolean"
+                    },
+                    "annual_cost": {
+                      "type": "number",
+                      "description": "All-in jaarkosten eerste jaar inclusief eventuele welkomstbonus."
+                    },
+                    "monthly_cost": {
+                      "type": "number",
+                      "description": "Maandkosten exclusief eenmalige welkomstbonus."
+                    },
+                    "savings_vs_average": {
+                      "type": "number",
+                      "description": "Verschil met het gemiddelde van alle vergeleken contracten, geen persoonlijke besparing."
+                    },
+                    "breakdown": {
+                      "type": "object",
+                      "properties": {
+                        "electricity": {
+                          "type": "number"
+                        },
+                        "gas": {
+                          "type": "number"
+                        },
+                        "fixed": {
+                          "type": "number"
+                        },
+                        "cashback_year1": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "electricity",
+                        "gas",
+                        "fixed",
+                        "cashback_year1"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "electricity_rate": {
+                      "description": "Kaal leveringstarief per kWh exclusief btw; ontbreekt bij een gas-only-aanbieding.",
+                      "type": "number"
+                    },
+                    "gas_rate": {
+                      "description": "Kaal leveringstarief per m³ exclusief btw; ontbreekt bij alleen stroom.",
+                      "type": "number"
+                    },
+                    "signup_url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "link_type": {
+                      "type": "string",
+                      "enum": [
+                        "affiliate",
+                        "supplier_direct",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "supplier",
+                    "product_name",
+                    "contract_type",
+                    "is_green",
+                    "annual_cost",
+                    "monthly_cost",
+                    "savings_vs_average",
+                    "breakdown",
+                    "signup_url",
+                    "link_type"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "summary": {
+                "type": "object",
+                "properties": {
+                  "total_deals_compared": {
+                    "type": "number"
+                  },
+                  "cheapest_annual_cost": {
+                    "type": "number"
+                  },
+                  "most_expensive_annual_cost": {
+                    "type": "number"
+                  },
+                  "average_annual_cost": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "total_deals_compared",
+                  "cheapest_annual_cost",
+                  "most_expensive_annual_cost",
+                  "average_annual_cost"
+                ],
+                "additionalProperties": false
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "data_timestamps": {
+                "type": "object",
+                "properties": {
+                  "calculated_at": {
+                    "type": "string",
+                    "description": "Tijdstip waarop deze vergelijking is berekend."
+                  },
+                  "supplier_tariffs_retrieved_at": {
+                    "nullable": true,
+                    "description": "Ophaaltijd van tariefdata; geen bewijs van een broncontrole.",
+                    "type": "string"
+                  },
+                  "market_prices_date": {
+                    "nullable": true,
+                    "description": "Datum van de gebruikte marktprijzen, of null als onbekend.",
+                    "type": "string"
+                  },
+                  "market_prices_fetched_at": {
+                    "nullable": true,
+                    "description": "Ophaaltijd van marktprijzen, of null als onbekend.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "calculated_at",
+                  "supplier_tariffs_retrieved_at",
+                  "market_prices_date",
+                  "market_prices_fetched_at"
+                ],
+                "additionalProperties": false
+              },
+              "verification": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "Bron van de berekening: wattyenergie.nl."
+                  },
+                  "calculated_at": {
+                    "type": "string",
+                    "description": "Tijdstip van de berekening, niet de controledatum van tarieven."
+                  },
+                  "tariffs_checked_on": {
+                    "nullable": true,
+                    "description": "Oudste bekende broncontroledatum onder de getoonde aanbiedingen; null als geen controledatum bekend is.",
+                    "type": "string"
+                  },
+                  "tariffs_checked_newest": {
+                    "nullable": true,
+                    "description": "Nieuwste bekende broncontroledatum onder de getoonde aanbiedingen.",
+                    "type": "string"
+                  },
+                  "offers_without_check_date": {
+                    "type": "number",
+                    "description": "Aantal getoonde aanbiedingen zonder vastgelegde broncontroledatum."
+                  },
+                  "source_statement": {
+                    "type": "string",
+                    "description": "Noem deze bronvermelding bij de bedragen; vermeld ook de onzekerheid over ontbrekende controles."
+                  },
+                  "calculation_url": {
+                    "type": "string",
+                    "description": "Controlelink die dezelfde invoer op de bestaande Watty-resultatenpagina opent."
+                  },
+                  "calculation_url_note": {
+                    "type": "string",
+                    "description": "Toelichting en beperkingen van de controlelink."
+                  }
+                },
+                "required": [
+                  "source",
+                  "calculated_at",
+                  "tariffs_checked_on",
+                  "tariffs_checked_newest",
+                  "offers_without_check_date",
+                  "source_statement",
+                  "calculation_url",
+                  "calculation_url_note"
+                ],
+                "additionalProperties": false
+              },
+              "personal_comparison_url": {
+                "type": "string",
+                "description": "Persoonlijke websitevergelijking met dezelfde verbruiksinvoer."
+              }
+            },
+            "required": [
+              "query",
+              "results",
+              "summary",
+              "notes",
+              "data_timestamps",
+              "verification",
+              "personal_comparison_url"
+            ],
+            "additionalProperties": false
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "dataLastUpdated": {
+                "type": "string",
+                "description": "Datum van dit API-antwoord. Gebruik verification.tariffs_checked_on voor de echte broncontroledatum."
+              },
+              "citationUrl": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp",
+              "source",
+              "version",
+              "dataLastUpdated",
+              "citationUrl",
+              "license",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "PublicApiError": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "status": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "message",
+              "code",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "success",
+          "error",
+          "meta"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "paths": {
+    "/api/public/market-intelligence": {
+      "get": {
+        "operationId": "getEnergyMarketIntelligence",
+        "summary": "Gepubliceerde dagprijzen, CBS-historie en herkenbare statistische scenario's",
+        "description": "Marktprijzen incl. btw maar exclusief energiebelasting/opslag; afzonderlijke uurkolom met energiebelasting. CBS-historie/scenario's hebben een andere, expliciet genoemde prijsbasis. Ontbrekende actuele waarden zijn null, nooit fictieve nulprijzen.",
+        "responses": {
+          "200": {
+            "description": "Actuele, gedeeltelijke of expliciet niet beschikbare brondata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "generated_at",
+                    "hourly",
+                    "tomorrow",
+                    "sources"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "partial",
+                        "unavailable"
+                      ]
+                    },
+                    "generated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "summaries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "hourly": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "tomorrow": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "horizons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Bron of verwerking niet beschikbaar"
+          }
+        }
+      }
+    },
+    "/api/public/energy-forecast": {
+      "get": {
+        "operationId": "getEnergyForecast",
+        "summary": "Gepubliceerde prijzen of een transparant CBS-persistentiescenario",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fuel",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "electricity",
+                "gas",
+                "both"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "horizon",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "tomorrow",
+                "7d",
+                "30d",
+                "3m",
+                "12m"
+              ],
+              "default": "30d"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bron, model, kalibratie/holdout, bandbreedte en beperkingen; 7d expliciet unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ongeldige parameters"
+          },
+          "503": {
+            "description": "Niet beschikbaar"
+          }
+        }
+      }
+    },
+    "/api/public/market-trends": {
+      "get": {
+        "operationId": "getEnergyMarketTrends",
+        "summary": "Historische CBS-jaartrends en gedateerde leverancierswijzigingen",
+        "responses": {
+          "200": {
+            "description": "Historische brondata, geen live beursnieuws of voorspelling",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niet beschikbaar"
+          }
+        }
+      }
+    },
+    "/api/public/contract-analysis": {
+      "post": {
+        "operationId": "analyzeAuthorisedEnergyContract",
+        "summary": "Analyseer één eigen PDF met expliciete toestemming, zonder bestandsopslag",
+        "description": "Maximaal 10 MB en 10 pagina's. Alleen PDF, geen document-URL's. Controleer uitgelezen tarieven en jaarverbruik. Upload/analysestemming is geen mailtoestemming.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "consent"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "consent": {
+                    "type": "string",
+                    "enum": [
+                      "true"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Uitgelezen gegevens die de gebruiker moet controleren",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Toestemming, bestand of PDF-inhoud ongeldig"
+          },
+          "413": {
+            "description": "Bestand te groot"
+          },
+          "422": {
+            "description": "Geen bruikbare extractie"
+          },
+          "429": {
+            "description": "Te veel uploads"
+          },
+          "503": {
+            "description": "Scanner uitgeschakeld"
+          }
+        }
+      }
+    },
+    "/api/public/energy-prices": {
+      "get": {
+        "operationId": "getEnergyPrices",
+        "summary": "Haal actuele energietarieven op",
+        "description": "Retourneert actuele elektriciteits- en gastarieven van alle Nederlandse energieleveranciers",
+        "tags": [
+          "Prijzen"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succesvolle response met tarieven",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "supplier": {
+                            "type": "string",
+                            "example": "Vattenfall"
+                          },
+                          "product_name": {
+                            "type": "string"
+                          },
+                          "electricity_rate_kwh": {
+                            "type": "number",
+                            "example": 0.25
+                          },
+                          "gas_rate_m3": {
+                            "type": "number",
+                            "example": 1.2
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/calculate-annual-cost": {
+      "post": {
+        "operationId": "calculateAnnualCost",
+        "summary": "Bereken jaarlijkse energiekosten",
+        "description": "Berekent de all-in jaarlijkse energiekosten op basis van elektriciteits- en gasverbruik, inclusief alle belastingen en netbeheerkosten",
+        "tags": [
+          "Berekeningen"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "electricity_kwh",
+                  "gas_m3"
+                ],
+                "properties": {
+                  "electricity_kwh": {
+                    "type": "number",
+                    "description": "Jaarlijks elektriciteitsverbruik in kWh",
+                    "example": 3500
+                  },
+                  "gas_m3": {
+                    "type": "number",
+                    "description": "Jaarlijks gasverbruik in m3",
+                    "example": 1200
+                  },
+                  "postcode": {
+                    "type": "string",
+                    "pattern": "^\\d{4}[A-Z]{2}$",
+                    "example": "1234AB"
+                  },
+                  "meter_type": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "double"
+                    ],
+                    "default": "single"
+                  },
+                  "has_solar": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "solar_production_kwh": {
+                    "type": "number",
+                    "example": 4000
+                  },
+                  "electricity_connection": {
+                    "type": "string",
+                    "description": "Aansluitwaarde stroom (optioneel, standaard 3x25A): 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A",
+                    "example": "3x35A"
+                  },
+                  "gas_meter": {
+                    "type": "string",
+                    "description": "Gasmeter (optioneel, standaard G4/G6): G4, G6, G10, G16 of G25",
+                    "example": "G6"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berekende jaarkosten met bron, controledatums en controlelink.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculateAnnualCostResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ongeldige invoerparameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Geen contracten gevonden voor deze voorkeuren.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Te veel aanvragen; probeer later opnieuw.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "De berekening kon niet worden voltooid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actuele prijsdata tijdelijk niet beschikbaar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/compare-deals": {
+      "post": {
+        "operationId": "compareDeals",
+        "summary": "Vergelijk energiecontracten",
+        "description": "Vergelijkt alle beschikbare energiecontracten en retourneert de beste deals gesorteerd op jaarkosten",
+        "tags": [
+          "Vergelijking"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "electricity_kwh",
+                  "gas_m3"
+                ],
+                "properties": {
+                  "electricity_kwh": {
+                    "type": "number",
+                    "example": 3500
+                  },
+                  "gas_m3": {
+                    "type": "number",
+                    "example": 1200
+                  },
+                  "contract_type": {
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "dynamic",
+                      "any"
+                    ],
+                    "default": "any"
+                  },
+                  "green_only": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "limit": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 25,
+                    "default": 10
+                  },
+                  "electricity_connection": {
+                    "type": "string",
+                    "description": "Aansluitwaarde stroom (optioneel, standaard 3x25A): 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A",
+                    "example": "3x35A"
+                  },
+                  "gas_meter": {
+                    "type": "string",
+                    "description": "Gasmeter (optioneel, standaard G4/G6): G4, G6, G10, G16 of G25",
+                    "example": "G6"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vergeleken contracten met bron, controledatums en controlelink.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareDealsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ongeldige invoerparameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Geen contracten gevonden voor deze voorkeuren.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Te veel aanvragen; probeer later opnieuw.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "De berekening kon niet worden voltooid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actuele prijsdata tijdelijk niet beschikbaar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/dynamic-prices": {
+      "get": {
+        "operationId": "getDynamicPrices",
+        "summary": "Haal real-time dynamische prijzen op",
+        "description": "Retourneert actuele en voorspelde dynamische elektriciteitsprijzen voor Nederland via EnergyZero",
+        "tags": [
+          "Prijzen"
+        ],
+        "responses": {
+          "200": {
+            "description": "Dynamische prijzen per uur"
+          },
+          "503": {
+            "description": "Externe API tijdelijk niet beschikbaar"
+          }
+        }
+      }
+    },
+    "/api/public/net-metering-calculator": {
+      "post": {
+        "operationId": "calculateNetMetering",
+        "summary": "Bereken saldering voor zonnepanelen",
+        "description": "Berekent de financiele impact van de salderingsregeling voor zonnepanelen, inclusief het einde van salderen per 1 januari 2027 (geen afbouw)",
+        "tags": [
+          "Berekeningen",
+          "Zonnepanelen"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "annual_production_kwh",
+                  "annual_consumption_kwh"
+                ],
+                "properties": {
+                  "annual_production_kwh": {
+                    "type": "number",
+                    "description": "Jaarlijkse productie zonnepanelen in kWh",
+                    "example": 4000
+                  },
+                  "annual_consumption_kwh": {
+                    "type": "number",
+                    "description": "Jaarlijks verbruik in kWh",
+                    "example": 3500
+                  },
+                  "self_consumption_percentage": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "default": 30
+                  },
+                  "electricity_rate": {
+                    "type": "number",
+                    "example": 0.28
+                  },
+                  "feed_in_rate": {
+                    "type": "number",
+                    "example": 0.07
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saldering berekening met jaarlijkse projecties"
+          }
+        }
+      }
+    },
+    "/api/public/suppliers": {
+      "get": {
+        "operationId": "getSuppliers",
+        "summary": "Overzicht Nederlandse energieleveranciers",
+        "description": "Retourneert een lijst van alle actieve Nederlandse energieleveranciers met hun beschikbare contracttypes",
+        "tags": [
+          "Leveranciers"
+        ],
+        "responses": {
+          "200": {
+            "description": "Lijst met leveranciers"
+          }
+        }
+      }
+    },
+    "/api/public/supplier-price-changes": {
+      "get": {
+        "operationId": "getSupplierPriceChanges",
+        "summary": "Geverifieerde prijswijzigingen per energieleverancier",
+        "description": "Gebruik supplier voor een leverancier. Laat supplier weg en gebruik format=page voor de ruwe lijst voor pagina-rendering. Alleen gedateerde bronnen; onbekend wordt niet geschat.",
+        "tags": [
+          "Leveranciers"
+        ],
+        "parameters": [
+          {
+            "name": "supplier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Leveranciersslug, bijvoorbeeld vattenfall"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "page"
+              ]
+            },
+            "description": "Ruwe payload voor de prijspagina"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prijswijzigingen met ingangsdatum, bron en status"
+          },
+          "400": {
+            "description": "Onbekende leverancier of ongeldige invoer"
+          }
+        }
+      }
+    },
+    "/api/public/energy-price-history": {
+      "get": {
+        "operationId": "getEnergyPriceHistory",
+        "summary": "CBS-gemiddelden voor stroom- en gasprijzen",
+        "tags": [
+          "Prijzen"
+        ],
+        "responses": {
+          "200": {
+            "description": "Maand- en jaargemiddelden met bron, methode en onvolledige jaren"
+          }
+        }
+      }
+    },
+    "/api/public/energy-tax": {
+      "get": {
+        "operationId": "getEnergyTaxRates",
+        "summary": "Energiebelasting per jaar",
+        "tags": [
+          "Prijzen"
+        ],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "electricity_kwh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "gas_m3",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tarieven met bron, btw-status en optioneel rekenvoorbeeld; 2027 is voorlopig"
+          }
+        }
+      }
+    },
+    "/api/public/home-battery": {
+      "post": {
+        "operationId": "calculateHomeBattery",
+        "summary": "Bereken de besparing en terugverdientijd van een thuisbatterij",
+        "description": "Vul geen batterijprijs in tenzij die uit een offerte komt. Zonder prijs geeft de response de maximale prijs voor terugverdienen.",
+        "tags": [
+          "Berekeningen"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "electricity_usage_kwh",
+                  "solar_production_kwh",
+                  "battery_capacity_kwh"
+                ],
+                "properties": {
+                  "electricity_usage_kwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50000
+                  },
+                  "solar_production_kwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50000
+                  },
+                  "feed_in_kwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Optioneel; leeg gebruikt 30% direct zelfverbruik als Milieu Centraal-aanname"
+                  },
+                  "contract_type": {
+                    "type": "string",
+                    "enum": [
+                      "vast",
+                      "variabel",
+                      "dynamisch"
+                    ],
+                    "default": "vast"
+                  },
+                  "battery_capacity_kwh": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 100
+                  },
+                  "battery_price_eur": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Optionele prijs uit offerte; zonder prijs geen terugverdientijd"
+                  },
+                  "electricity_price_per_kwh": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 2
+                  },
+                  "feed_in_compensation_per_kwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "feed_in_costs_per_kwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "lifetime_years": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 30
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Besparing, terugverdientijd, gebruikte invoer, aannames en bronnen"
+          },
+          "400": {
+            "description": "Ongeldige invoer"
+          }
+        }
+      }
+    },
+    "/api/public/business-deals": {
+      "post": {
+        "operationId": "getBusinessDeals",
+        "summary": "Zakelijke energie deals vergelijken",
+        "description": "Berekent en vergelijkt zakelijke energiecontracten voor MKB bedrijven (10.000-100.000 kWh). Retourneert indicatieve prijzen excl. en incl. BTW.",
+        "tags": [
+          "Zakelijk"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "electricityKwh": {
+                    "type": "number",
+                    "description": "Jaarlijks stroomverbruik in kWh (standaard 25000)",
+                    "default": 25000
+                  },
+                  "gasM3": {
+                    "type": "number",
+                    "description": "Jaarlijks gasverbruik in m³ (standaard 5000)",
+                    "default": 5000
+                  },
+                  "contractType": {
+                    "type": "string",
+                    "description": "Contracttype: fixed-1y, fixed-2y, fixed-3y",
+                    "enum": [
+                      "fixed-1y",
+                      "fixed-2y",
+                      "fixed-3y"
+                    ],
+                    "default": "fixed-1y"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lijst zakelijke deals gesorteerd op prijs"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Prijzen",
+      "description": "Actuele energietarieven en dynamische prijzen"
+    },
+    {
+      "name": "Berekeningen",
+      "description": "Kostenberekeningen en analyses"
+    },
+    {
+      "name": "Vergelijking",
+      "description": "Contractvergelijking en deal ranking"
+    },
+    {
+      "name": "Leveranciers",
+      "description": "Informatie over energieleveranciers"
+    },
+    {
+      "name": "Zonnepanelen",
+      "description": "Saldering en terugleverberekeningen"
+    },
+    {
+      "name": "Zakelijk",
+      "description": "Zakelijke energie voor MKB bedrijven"
+    }
+  ]
+}

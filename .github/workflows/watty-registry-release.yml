@@ -1,0 +1,59 @@
+name: Publish a verified remote MCP release
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish only a version already running on the public endpoint'
+        required: true
+        type: choice
+        default: '2.0.0'
+        options: ['2.0.0', '3.0.0']
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: watty-registry-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' && vars.WATTY_REGISTRY_PUBLISH_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and validate public release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_VERSION: ${{ inputs.release || github.ref_name }}
+        run: |
+          set -euo pipefail
+          release="${REQUESTED_VERSION#v}"
+          metadata_path=server.json
+          if [ "$release" = "2.0.0" ]; then metadata_path=registry/live-server.json; fi
+          export EXPECTED_RELEASE="$release"
+          gh api "repos/$GITHUB_REPOSITORY/contents/$metadata_path?ref=$GITHUB_SHA" --jq '.content' | base64 -d > server.json
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const metadata = JSON.parse(await readFile('server.json', 'utf8'));
+          if (metadata.version !== process.env.EXPECTED_RELEASE) throw new Error('Requested version mismatch');
+          if (metadata.name !== `io.github.${process.env.GITHUB_REPOSITORY_OWNER}/wattyenergie`) throw new Error('Unexpected namespace');
+          if (metadata.repository?.url !== `https://github.com/${process.env.GITHUB_REPOSITORY}`) throw new Error('Repository identity mismatch');
+          const r = await fetch('https://www.wattyenergie.nl/mcp/health');
+          if (!r.ok) throw new Error('Production MCP is not healthy');
+          const live = await r.json();
+          if (live.version !== metadata.version) throw new Error('Production is not running this release');
+          NODE
+      - name: Verify official publisher binary and metadata
+        run: |
+          curl --fail --location --silent --show-error -o publisher.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz
+          echo 'ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  publisher.tar.gz' | sha256sum --check -
+          tar --extract --gzip --file publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+      - name: Authenticate with official GitHub OIDC and publish
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

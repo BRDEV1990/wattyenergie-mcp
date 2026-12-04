@@ -1,0 +1,4235 @@
+{
+  "checked_at": "2026-12-04T21:10:29.425Z",
+  "endpoint": "https://www.wattyenergie.nl/mcp",
+  "server_version": "2.0.0",
+  "tools": [
+    {
+      "name": "compare_energy_contracts",
+      "title": "Energiecontracten vergelijken",
+      "description": "Vergelijk actuele Nederlandse energiecontracten (stroom en gas) voor een huishouden op totale jaarkosten, met dezelfde berekening als www.wattyenergie.nl. Geeft per aanbieding tarieven, vaste kosten, netbeheerkosten, energiebelasting, belastingvermindering, welkomstbonus, teruglevervoorwaarden, jaar- en maandkosten en een aanmeldlink. Use for comparing Dutch household electricity and gas contracts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "has_solar": {
+            "description": "Heeft het huishouden zonnepanelen?",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "solar_production_kwh": {
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Aantal aanbiedingen (standaard 5)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "gas_m3"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "input_used": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "type": "number"
+              },
+              "gas_m3": {
+                "type": "number"
+              },
+              "meter_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "has_solar": {
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "type": "number"
+              },
+              "solar_production_kwh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "postcode_used": {
+                "type": "boolean"
+              },
+              "electricity_connection": {
+                "type": "string"
+              },
+              "electricity_connection_given": {
+                "type": "boolean"
+              },
+              "gas_meter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "electricity_kwh",
+              "gas_m3",
+              "meter_type",
+              "has_solar",
+              "solar_export_kwh",
+              "solar_production_kwh",
+              "postcode_used",
+              "electricity_connection",
+              "electricity_connection_given",
+              "gas_meter"
+            ],
+            "additionalProperties": false
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "product_name": {
+                  "type": "string"
+                },
+                "contract_type": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "variable",
+                    "dynamic"
+                  ]
+                },
+                "contract_duration_months": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "green_electricity": {
+                  "type": "boolean"
+                },
+                "price_basis": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "estimate"
+                  ]
+                },
+                "tariffs": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_per_kwh_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_normal_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_offpeak_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fixed_supply_costs_per_month_incl_vat": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_costs_per_kwh_from_2027_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_terms_known": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "electricity_per_kwh_excl_vat",
+                    "electricity_per_kwh_incl_vat",
+                    "electricity_normal_per_kwh_incl_vat",
+                    "electricity_offpeak_per_kwh_incl_vat",
+                    "gas_per_m3_excl_vat",
+                    "gas_per_m3_incl_vat",
+                    "fixed_supply_costs_per_month_incl_vat",
+                    "feed_in_compensation_per_kwh_incl_vat",
+                    "feed_in_costs_per_kwh_from_2027_incl_vat",
+                    "feed_in_terms_known"
+                  ],
+                  "additionalProperties": false
+                },
+                "annual_costs_incl_vat": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_supply": {
+                      "type": "number"
+                    },
+                    "gas_supply": {
+                      "type": "number"
+                    },
+                    "fixed_supply_costs": {
+                      "type": "number"
+                    },
+                    "grid_costs": {
+                      "type": "number"
+                    },
+                    "energy_tax": {
+                      "type": "number"
+                    },
+                    "energy_tax_reduction": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation": {
+                      "type": "number"
+                    },
+                    "feed_in_fixed_costs": {
+                      "type": "number"
+                    },
+                    "welcome_bonus": {
+                      "type": "number"
+                    },
+                    "total_year1_incl_bonus": {
+                      "type": "number"
+                    },
+                    "total_excl_bonus": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "electricity_supply",
+                    "gas_supply",
+                    "fixed_supply_costs",
+                    "grid_costs",
+                    "energy_tax",
+                    "energy_tax_reduction",
+                    "feed_in_compensation",
+                    "feed_in_fixed_costs",
+                    "welcome_bonus",
+                    "total_year1_incl_bonus",
+                    "total_excl_bonus"
+                  ],
+                  "additionalProperties": false
+                },
+                "monthly_cost_excl_bonus": {
+                  "type": "number"
+                },
+                "monthly_cost_incl_bonus": {
+                  "type": "number"
+                },
+                "signup_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_type": {
+                  "type": "string",
+                  "enum": [
+                    "affiliate",
+                    "supplier_direct",
+                    "unavailable"
+                  ]
+                },
+                "tariffs_verified_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "rank",
+                "supplier",
+                "product_name",
+                "contract_type",
+                "contract_duration_months",
+                "green_electricity",
+                "price_basis",
+                "tariffs",
+                "annual_costs_incl_vat",
+                "monthly_cost_excl_bonus",
+                "monthly_cost_incl_bonus",
+                "signup_url",
+                "link_type",
+                "tariffs_verified_on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_offers_compared": {
+            "type": "number"
+          },
+          "ranking": {
+            "type": "string"
+          },
+          "grid_costs_basis": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_timestamps": {
+            "type": "object",
+            "properties": {
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip waarop deze vergelijking is berekend."
+              },
+              "supplier_tariffs_retrieved_at": {
+                "description": "Ophaaltijd van tariefdata; geen bewijs van een broncontrole.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_date": {
+                "description": "Datum van de gebruikte marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_fetched_at": {
+                "description": "Ophaaltijd van marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "calculated_at",
+              "supplier_tariffs_retrieved_at",
+              "market_prices_date",
+              "market_prices_fetched_at"
+            ],
+            "additionalProperties": false
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Bron van de berekening: wattyenergie.nl."
+              },
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip van de berekening, niet de controledatum van tarieven."
+              },
+              "tariffs_checked_on": {
+                "description": "Oudste bekende broncontroledatum onder de getoonde aanbiedingen; null als geen controledatum bekend is.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "description": "Nieuwste bekende broncontroledatum onder de getoonde aanbiedingen.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "offers_without_check_date": {
+                "type": "number",
+                "description": "Aantal getoonde aanbiedingen zonder vastgelegde broncontroledatum."
+              },
+              "source_statement": {
+                "type": "string",
+                "description": "Noem deze bronvermelding bij de bedragen; vermeld ook de onzekerheid over ontbrekende controles."
+              },
+              "calculation_url": {
+                "type": "string",
+                "description": "Controlelink die dezelfde invoer op de bestaande Watty-resultatenpagina opent."
+              },
+              "calculation_url_note": {
+                "type": "string",
+                "description": "Toelichting en beperkingen van de controlelink."
+              }
+            },
+            "required": [
+              "source",
+              "calculated_at",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "offers_without_check_date",
+              "source_statement",
+              "calculation_url",
+              "calculation_url_note"
+            ],
+            "additionalProperties": false
+          },
+          "affiliate_disclosure": {
+            "type": "string"
+          },
+          "personal_comparison_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "input_used",
+          "offers",
+          "total_offers_compared",
+          "ranking",
+          "grid_costs_basis",
+          "assumptions",
+          "data_timestamps",
+          "verification",
+          "affiliate_disclosure",
+          "personal_comparison_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Energiecontracten vergelijken",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_cheapest_energy_deals",
+      "title": "Goedkoopste energiedeals",
+      "description": "Geef de drie goedkoopste actuele energiecontracten voor een verbruiksprofiel, met jaarkosten, maandbedrag, welkomstbonus en aanmeldlink. Kortere variant van compare_energy_contracts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "has_solar": {
+            "description": "Heeft het huishouden zonnepanelen?",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "solar_production_kwh": {
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gas_m3"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "input_used": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "type": "number"
+              },
+              "gas_m3": {
+                "type": "number"
+              },
+              "meter_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "has_solar": {
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "type": "number"
+              },
+              "solar_production_kwh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "postcode_used": {
+                "type": "boolean"
+              },
+              "electricity_connection": {
+                "type": "string"
+              },
+              "electricity_connection_given": {
+                "type": "boolean"
+              },
+              "gas_meter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "electricity_kwh",
+              "gas_m3",
+              "meter_type",
+              "has_solar",
+              "solar_export_kwh",
+              "solar_production_kwh",
+              "postcode_used",
+              "electricity_connection",
+              "electricity_connection_given",
+              "gas_meter"
+            ],
+            "additionalProperties": false
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "product_name": {
+                  "type": "string"
+                },
+                "contract_type": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "variable",
+                    "dynamic"
+                  ]
+                },
+                "contract_duration_months": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "green_electricity": {
+                  "type": "boolean"
+                },
+                "price_basis": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "estimate"
+                  ]
+                },
+                "tariffs": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_per_kwh_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_normal_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_offpeak_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fixed_supply_costs_per_month_incl_vat": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_costs_per_kwh_from_2027_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_terms_known": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "electricity_per_kwh_excl_vat",
+                    "electricity_per_kwh_incl_vat",
+                    "electricity_normal_per_kwh_incl_vat",
+                    "electricity_offpeak_per_kwh_incl_vat",
+                    "gas_per_m3_excl_vat",
+                    "gas_per_m3_incl_vat",
+                    "fixed_supply_costs_per_month_incl_vat",
+                    "feed_in_compensation_per_kwh_incl_vat",
+                    "feed_in_costs_per_kwh_from_2027_incl_vat",
+                    "feed_in_terms_known"
+                  ],
+                  "additionalProperties": false
+                },
+                "annual_costs_incl_vat": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_supply": {
+                      "type": "number"
+                    },
+                    "gas_supply": {
+                      "type": "number"
+                    },
+                    "fixed_supply_costs": {
+                      "type": "number"
+                    },
+                    "grid_costs": {
+                      "type": "number"
+                    },
+                    "energy_tax": {
+                      "type": "number"
+                    },
+                    "energy_tax_reduction": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation": {
+                      "type": "number"
+                    },
+                    "feed_in_fixed_costs": {
+                      "type": "number"
+                    },
+                    "welcome_bonus": {
+                      "type": "number"
+                    },
+                    "total_year1_incl_bonus": {
+                      "type": "number"
+                    },
+                    "total_excl_bonus": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "electricity_supply",
+                    "gas_supply",
+                    "fixed_supply_costs",
+                    "grid_costs",
+                    "energy_tax",
+                    "energy_tax_reduction",
+                    "feed_in_compensation",
+                    "feed_in_fixed_costs",
+                    "welcome_bonus",
+                    "total_year1_incl_bonus",
+                    "total_excl_bonus"
+                  ],
+                  "additionalProperties": false
+                },
+                "monthly_cost_excl_bonus": {
+                  "type": "number"
+                },
+                "monthly_cost_incl_bonus": {
+                  "type": "number"
+                },
+                "signup_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_type": {
+                  "type": "string",
+                  "enum": [
+                    "affiliate",
+                    "supplier_direct",
+                    "unavailable"
+                  ]
+                },
+                "tariffs_verified_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "rank",
+                "supplier",
+                "product_name",
+                "contract_type",
+                "contract_duration_months",
+                "green_electricity",
+                "price_basis",
+                "tariffs",
+                "annual_costs_incl_vat",
+                "monthly_cost_excl_bonus",
+                "monthly_cost_incl_bonus",
+                "signup_url",
+                "link_type",
+                "tariffs_verified_on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_offers_compared": {
+            "type": "number"
+          },
+          "ranking": {
+            "type": "string"
+          },
+          "grid_costs_basis": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_timestamps": {
+            "type": "object",
+            "properties": {
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip waarop deze vergelijking is berekend."
+              },
+              "supplier_tariffs_retrieved_at": {
+                "description": "Ophaaltijd van tariefdata; geen bewijs van een broncontrole.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_date": {
+                "description": "Datum van de gebruikte marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_fetched_at": {
+                "description": "Ophaaltijd van marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "calculated_at",
+              "supplier_tariffs_retrieved_at",
+              "market_prices_date",
+              "market_prices_fetched_at"
+            ],
+            "additionalProperties": false
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Bron van de berekening: wattyenergie.nl."
+              },
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip van de berekening, niet de controledatum van tarieven."
+              },
+              "tariffs_checked_on": {
+                "description": "Oudste bekende broncontroledatum onder de getoonde aanbiedingen; null als geen controledatum bekend is.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "description": "Nieuwste bekende broncontroledatum onder de getoonde aanbiedingen.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "offers_without_check_date": {
+                "type": "number",
+                "description": "Aantal getoonde aanbiedingen zonder vastgelegde broncontroledatum."
+              },
+              "source_statement": {
+                "type": "string",
+                "description": "Noem deze bronvermelding bij de bedragen; vermeld ook de onzekerheid over ontbrekende controles."
+              },
+              "calculation_url": {
+                "type": "string",
+                "description": "Controlelink die dezelfde invoer op de bestaande Watty-resultatenpagina opent."
+              },
+              "calculation_url_note": {
+                "type": "string",
+                "description": "Toelichting en beperkingen van de controlelink."
+              }
+            },
+            "required": [
+              "source",
+              "calculated_at",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "offers_without_check_date",
+              "source_statement",
+              "calculation_url",
+              "calculation_url_note"
+            ],
+            "additionalProperties": false
+          },
+          "affiliate_disclosure": {
+            "type": "string"
+          },
+          "personal_comparison_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "input_used",
+          "offers",
+          "total_offers_compared",
+          "ranking",
+          "grid_costs_basis",
+          "assumptions",
+          "data_timestamps",
+          "verification",
+          "affiliate_disclosure",
+          "personal_comparison_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Goedkoopste energiedeals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_energy_savings",
+      "title": "Besparing berekenen",
+      "description": "Bereken hoeveel een huishouden bespaart door over te stappen: huidige jaarkosten, nieuwe jaarkosten, bruto en netto besparing (na opzegvergoeding) en de beste drie alternatieven met aanmeldlink. Ontbreken huidige tarieven, dan komt status \"needs_input\" met de vragen die nog nodig zijn.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "has_solar": {
+            "description": "Heeft het huishouden zonnepanelen?",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "solar_production_kwh": {
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          },
+          "current": {
+            "description": "Gegevens van het huidige contract",
+            "type": "object",
+            "properties": {
+              "supplier": {
+                "description": "Huidige leverancier",
+                "type": "string",
+                "maxLength": 80
+              },
+              "electricity_rate": {
+                "description": "Huidig stroomtarief in €/kWh (enkel tarief)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "electricity_normal_rate": {
+                "description": "Huidig normaaltarief in €/kWh (dubbele meter)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "electricity_offpeak_rate": {
+                "description": "Huidig daltarief in €/kWh (dubbele meter)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "gas_rate": {
+                "description": "Huidig gastarief in €/m³",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "fixed_costs_per_month": {
+                "description": "Huidige vaste leveringskosten per maand (stroom + gas samen, zonder netbeheerkosten)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "fixed_costs_per_year": {
+                "description": "Huidige vaste leveringskosten per jaar (alternatief voor per maand)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2400
+              },
+              "tariffs_include_taxes": {
+                "description": "true (standaard) = tarieven inclusief energiebelasting en btw, zoals op de jaarafrekening; false = kale leveringstarieven",
+                "type": "boolean"
+              },
+              "feed_in_compensation_per_kwh": {
+                "description": "Huidige terugleververgoeding in €/kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "contract_kind": {
+                "description": "Soort huidig contract",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "unknown"
+                ]
+              },
+              "contract_end_date": {
+                "description": "Einddatum huidig contract (JJJJ-MM-DD)",
+                "type": "string",
+                "maxLength": 20
+              },
+              "cancellation_fee": {
+                "description": "Opzegvergoeding bij overstappen in euro, als bekend",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
+          }
+        },
+        "required": [
+          "gas_m3"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "needs_input"
+            ]
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "input_used": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "type": "number"
+              },
+              "gas_m3": {
+                "type": "number"
+              },
+              "meter_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "has_solar": {
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "type": "number"
+              },
+              "solar_production_kwh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "postcode_used": {
+                "type": "boolean"
+              },
+              "electricity_connection": {
+                "type": "string"
+              },
+              "electricity_connection_given": {
+                "type": "boolean"
+              },
+              "gas_meter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "electricity_kwh",
+              "gas_m3",
+              "meter_type",
+              "has_solar",
+              "solar_export_kwh",
+              "solar_production_kwh",
+              "postcode_used",
+              "electricity_connection",
+              "electricity_connection_given",
+              "gas_meter"
+            ],
+            "additionalProperties": false
+          },
+          "current_annual_cost_incl_vat": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "current_supplier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation_fee": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cancellation_fee_known": {
+            "type": "boolean"
+          },
+          "best_offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "product_name": {
+                  "type": "string"
+                },
+                "contract_type": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "variable",
+                    "dynamic"
+                  ]
+                },
+                "contract_duration_months": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "green_electricity": {
+                  "type": "boolean"
+                },
+                "price_basis": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "estimate"
+                  ]
+                },
+                "tariffs": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_per_kwh_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_normal_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_offpeak_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fixed_supply_costs_per_month_incl_vat": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_costs_per_kwh_from_2027_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_terms_known": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "electricity_per_kwh_excl_vat",
+                    "electricity_per_kwh_incl_vat",
+                    "electricity_normal_per_kwh_incl_vat",
+                    "electricity_offpeak_per_kwh_incl_vat",
+                    "gas_per_m3_excl_vat",
+                    "gas_per_m3_incl_vat",
+                    "fixed_supply_costs_per_month_incl_vat",
+                    "feed_in_compensation_per_kwh_incl_vat",
+                    "feed_in_costs_per_kwh_from_2027_incl_vat",
+                    "feed_in_terms_known"
+                  ],
+                  "additionalProperties": false
+                },
+                "annual_costs_incl_vat": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_supply": {
+                      "type": "number"
+                    },
+                    "gas_supply": {
+                      "type": "number"
+                    },
+                    "fixed_supply_costs": {
+                      "type": "number"
+                    },
+                    "grid_costs": {
+                      "type": "number"
+                    },
+                    "energy_tax": {
+                      "type": "number"
+                    },
+                    "energy_tax_reduction": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation": {
+                      "type": "number"
+                    },
+                    "feed_in_fixed_costs": {
+                      "type": "number"
+                    },
+                    "welcome_bonus": {
+                      "type": "number"
+                    },
+                    "total_year1_incl_bonus": {
+                      "type": "number"
+                    },
+                    "total_excl_bonus": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "electricity_supply",
+                    "gas_supply",
+                    "fixed_supply_costs",
+                    "grid_costs",
+                    "energy_tax",
+                    "energy_tax_reduction",
+                    "feed_in_compensation",
+                    "feed_in_fixed_costs",
+                    "welcome_bonus",
+                    "total_year1_incl_bonus",
+                    "total_excl_bonus"
+                  ],
+                  "additionalProperties": false
+                },
+                "monthly_cost_excl_bonus": {
+                  "type": "number"
+                },
+                "monthly_cost_incl_bonus": {
+                  "type": "number"
+                },
+                "signup_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_type": {
+                  "type": "string",
+                  "enum": [
+                    "affiliate",
+                    "supplier_direct",
+                    "unavailable"
+                  ]
+                },
+                "tariffs_verified_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "savings": {
+                  "type": "object",
+                  "properties": {
+                    "gross_savings_year1": {
+                      "type": "number"
+                    },
+                    "gross_savings_year1_excl_welcome_bonus": {
+                      "type": "number"
+                    },
+                    "net_savings_year1_after_cancellation_fee": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "net_savings_per_month": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "is_estimate": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "gross_savings_year1",
+                    "gross_savings_year1_excl_welcome_bonus",
+                    "net_savings_year1_after_cancellation_fee",
+                    "net_savings_per_month",
+                    "is_estimate"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "rank",
+                "supplier",
+                "product_name",
+                "contract_type",
+                "contract_duration_months",
+                "green_electricity",
+                "price_basis",
+                "tariffs",
+                "annual_costs_incl_vat",
+                "monthly_cost_excl_bonus",
+                "monthly_cost_incl_bonus",
+                "signup_url",
+                "link_type",
+                "tariffs_verified_on",
+                "savings"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_offers_compared": {
+            "type": "number"
+          },
+          "grid_costs_basis": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_timestamps": {
+            "type": "object",
+            "properties": {
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip waarop deze vergelijking is berekend."
+              },
+              "supplier_tariffs_retrieved_at": {
+                "description": "Ophaaltijd van tariefdata; geen bewijs van een broncontrole.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_date": {
+                "description": "Datum van de gebruikte marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_fetched_at": {
+                "description": "Ophaaltijd van marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "calculated_at",
+              "supplier_tariffs_retrieved_at",
+              "market_prices_date",
+              "market_prices_fetched_at"
+            ],
+            "additionalProperties": false
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Bron van de berekening: wattyenergie.nl."
+              },
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip van de berekening, niet de controledatum van tarieven."
+              },
+              "tariffs_checked_on": {
+                "description": "Oudste bekende broncontroledatum onder de getoonde aanbiedingen; null als geen controledatum bekend is.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "description": "Nieuwste bekende broncontroledatum onder de getoonde aanbiedingen.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "offers_without_check_date": {
+                "type": "number",
+                "description": "Aantal getoonde aanbiedingen zonder vastgelegde broncontroledatum."
+              },
+              "source_statement": {
+                "type": "string",
+                "description": "Noem deze bronvermelding bij de bedragen; vermeld ook de onzekerheid over ontbrekende controles."
+              },
+              "calculation_url": {
+                "type": "string",
+                "description": "Controlelink die dezelfde invoer op de bestaande Watty-resultatenpagina opent."
+              },
+              "calculation_url_note": {
+                "type": "string",
+                "description": "Toelichting en beperkingen van de controlelink."
+              }
+            },
+            "required": [
+              "source",
+              "calculated_at",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "offers_without_check_date",
+              "source_statement",
+              "calculation_url",
+              "calculation_url_note"
+            ],
+            "additionalProperties": false
+          },
+          "affiliate_disclosure": {
+            "type": "string"
+          },
+          "personal_comparison_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "verification",
+          "personal_comparison_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Besparing berekenen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_current_energy_prices",
+      "title": "Actuele energietarieven",
+      "description": "Overzicht van de actuele stroom- en gastarieven per leverancier en contractvorm (vast, variabel, dynamisch), exclusief en inclusief btw en energiebelasting, met vaste kosten en welkomstbonus. Bron: gecontroleerde Selectra-tarieven (laatst bekende stand met tijdstempel).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contract_type": {
+            "description": "Filter op contractvorm (standaard any)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "supplier": {
+            "description": "Filter op leverancier (deel van de naam)",
+            "type": "string",
+            "maxLength": 60
+          },
+          "limit": {
+            "description": "Maximaal aantal tarieven (standaard 30)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "summary_by_contract_type": {
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "offers": {
+                        "type": "number"
+                      },
+                      "electricity_per_kwh_incl_vat": {
+                        "type": "object",
+                        "properties": {
+                          "lowest": {
+                            "type": "number"
+                          },
+                          "highest": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "lowest",
+                          "highest"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "gas_per_m3_incl_vat": {
+                        "type": "object",
+                        "properties": {
+                          "lowest": {
+                            "type": "number"
+                          },
+                          "highest": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "lowest",
+                          "highest"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "offers",
+                      "electricity_per_kwh_incl_vat",
+                      "gas_per_m3_incl_vat"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variable": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "offers": {
+                        "type": "number"
+                      },
+                      "electricity_per_kwh_incl_vat": {
+                        "type": "object",
+                        "properties": {
+                          "lowest": {
+                            "type": "number"
+                          },
+                          "highest": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "lowest",
+                          "highest"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "gas_per_m3_incl_vat": {
+                        "type": "object",
+                        "properties": {
+                          "lowest": {
+                            "type": "number"
+                          },
+                          "highest": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "lowest",
+                          "highest"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "offers",
+                      "electricity_per_kwh_incl_vat",
+                      "gas_per_m3_incl_vat"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dynamic": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "offers": {
+                        "type": "number"
+                      },
+                      "electricity_per_kwh_incl_vat": {
+                        "type": "object",
+                        "properties": {
+                          "lowest": {
+                            "type": "number"
+                          },
+                          "highest": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "lowest",
+                          "highest"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "gas_per_m3_incl_vat": {
+                        "type": "object",
+                        "properties": {
+                          "lowest": {
+                            "type": "number"
+                          },
+                          "highest": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "lowest",
+                          "highest"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "offers",
+                      "electricity_per_kwh_incl_vat",
+                      "gas_per_m3_incl_vat"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "fixed",
+              "variable",
+              "dynamic"
+            ],
+            "additionalProperties": false
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplier": {
+                  "type": "string"
+                },
+                "product_name": {
+                  "type": "string"
+                },
+                "contract_type": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "variable",
+                    "dynamic"
+                  ]
+                },
+                "contract_duration_months": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "price_basis": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "estimate"
+                  ]
+                },
+                "electricity_per_kwh_excl_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "electricity_per_kwh_incl_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "electricity_per_kwh_incl_energy_tax_and_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gas_per_m3_excl_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gas_per_m3_incl_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gas_per_m3_incl_energy_tax_and_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fixed_supply_costs_per_month_incl_vat": {
+                  "type": "number"
+                },
+                "welcome_bonus": {
+                  "type": "number"
+                },
+                "green_electricity": {
+                  "type": "boolean"
+                },
+                "tariffs_verified_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "signup_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_type": {
+                  "type": "string",
+                  "enum": [
+                    "affiliate",
+                    "supplier_direct",
+                    "unavailable"
+                  ]
+                }
+              },
+              "required": [
+                "supplier",
+                "product_name",
+                "contract_type",
+                "contract_duration_months",
+                "price_basis",
+                "electricity_per_kwh_excl_vat",
+                "electricity_per_kwh_incl_vat",
+                "electricity_per_kwh_incl_energy_tax_and_vat",
+                "gas_per_m3_excl_vat",
+                "gas_per_m3_incl_vat",
+                "gas_per_m3_incl_energy_tax_and_vat",
+                "fixed_supply_costs_per_month_incl_vat",
+                "welcome_bonus",
+                "green_electricity",
+                "tariffs_verified_on",
+                "source",
+                "signup_url",
+                "link_type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_tariffs": {
+            "type": "number"
+          },
+          "taxes_incl_vat": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "type": "number"
+              },
+              "energy_tax_electricity_per_kwh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "energy_tax_gas_per_m3": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "energy_tax_reduction_per_year": {
+                "type": "number"
+              },
+              "vat_rate": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "year",
+              "energy_tax_electricity_per_kwh",
+              "energy_tax_gas_per_m3",
+              "energy_tax_reduction_per_year",
+              "vat_rate"
+            ],
+            "additionalProperties": false
+          },
+          "data_source": {
+            "type": "object",
+            "properties": {
+              "primary": {
+                "type": "string"
+              },
+              "selectra_snapshot_fetched_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refresh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "primary",
+              "selectra_snapshot_fetched_at",
+              "refresh"
+            ],
+            "additionalProperties": false
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "affiliate_disclosure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "summary_by_contract_type",
+          "tariffs",
+          "total_tariffs",
+          "taxes_incl_vat",
+          "data_source",
+          "notes",
+          "affiliate_disclosure"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Actuele energietarieven",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_dynamic_energy_prices",
+      "title": "Dynamische energieprijzen",
+      "description": "Actuele dynamische stroomprijzen per uur (vandaag en, indien gepubliceerd, morgen) en de gasprijs van vandaag, met energiebelasting en de opslagen van leveranciers met een dynamisch contract.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "date": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "electricity": {
+            "type": "object",
+            "properties": {
+              "current_market_price_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "current_price_plus_energy_tax_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "average_today_market_price_incl_vat": {
+                "type": "number"
+              },
+              "lowest_hour_today": {
+                "type": "string"
+              },
+              "highest_hour_today": {
+                "type": "string"
+              },
+              "hourly_today": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "hour_start": {
+                      "type": "string"
+                    },
+                    "market_price_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "market_price_plus_energy_tax_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hour_start",
+                    "market_price_incl_vat",
+                    "market_price_plus_energy_tax_incl_vat"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "hourly_tomorrow": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "hour_start": {
+                      "type": "string"
+                    },
+                    "market_price_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "market_price_plus_energy_tax_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hour_start",
+                    "market_price_incl_vat",
+                    "market_price_plus_energy_tax_incl_vat"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "twelve_month_average_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "current_market_price_incl_vat",
+              "current_price_plus_energy_tax_incl_vat",
+              "average_today_market_price_incl_vat",
+              "lowest_hour_today",
+              "highest_hour_today",
+              "hourly_today",
+              "hourly_tomorrow",
+              "twelve_month_average_incl_vat"
+            ],
+            "additionalProperties": false
+          },
+          "gas": {
+            "type": "object",
+            "properties": {
+              "market_price_today_per_m3_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "market_price_plus_energy_tax_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "twelve_month_average_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "price_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "is_last_known_price": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "market_price_today_per_m3_incl_vat",
+              "market_price_plus_energy_tax_incl_vat",
+              "twelve_month_average_incl_vat",
+              "price_date",
+              "is_last_known_price"
+            ],
+            "additionalProperties": false
+          },
+          "taxes_incl_vat": {
+            "type": "object",
+            "properties": {
+              "energy_tax_electricity_per_kwh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "energy_tax_gas_per_m3": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "energy_tax_reduction_per_year": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "energy_tax_electricity_per_kwh",
+              "energy_tax_gas_per_m3",
+              "energy_tax_reduction_per_year"
+            ],
+            "additionalProperties": false
+          },
+          "supplier_markups_dynamic": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplier": {
+                  "type": "string"
+                },
+                "electricity_markup_per_kwh_incl_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gas_markup_per_m3_incl_vat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fixed_supply_costs_per_month_incl_vat": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "supplier",
+                "electricity_markup_per_kwh_incl_vat",
+                "gas_markup_per_m3_incl_vat",
+                "fixed_supply_costs_per_month_incl_vat"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "price_formula": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "fetched_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "date",
+          "timezone",
+          "electricity",
+          "gas",
+          "taxes_incl_vat",
+          "supplier_markups_dynamic",
+          "price_formula",
+          "source",
+          "fetched_at"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Dynamische energieprijzen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_solar_impact",
+      "title": "Zonnepanelen en salderen",
+      "description": "Bereken per contract wat zonnepanelen opleveren, met terugleververgoeding, terugleverkosten en het einde van salderen op 1 januari 2027, voor een contract dat vandaag start.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "solar_production_kwh": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50000,
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh (vuistregel ca. 850-900 kWh per kWp)"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering in kWh (optioneel; anders 70% van de opwek als aanname)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Aantal contracten (standaard 3)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "gas_m3",
+          "solar_production_kwh"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "input_used": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "type": "number"
+              },
+              "gas_m3": {
+                "type": "number"
+              },
+              "meter_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "has_solar": {
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "type": "number"
+              },
+              "solar_production_kwh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "postcode_used": {
+                "type": "boolean"
+              },
+              "electricity_connection": {
+                "type": "string"
+              },
+              "electricity_connection_given": {
+                "type": "boolean"
+              },
+              "gas_meter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "electricity_kwh",
+              "gas_m3",
+              "meter_type",
+              "has_solar",
+              "solar_export_kwh",
+              "solar_production_kwh",
+              "postcode_used",
+              "electricity_connection",
+              "electricity_connection_given",
+              "gas_meter"
+            ],
+            "additionalProperties": false
+          },
+          "net_metering_months_in_first_contract_year": {
+            "type": "number"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "product_name": {
+                  "type": "string"
+                },
+                "contract_type": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "variable",
+                    "dynamic"
+                  ]
+                },
+                "contract_duration_months": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "green_electricity": {
+                  "type": "boolean"
+                },
+                "price_basis": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "estimate"
+                  ]
+                },
+                "tariffs": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_per_kwh_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_normal_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_offpeak_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fixed_supply_costs_per_month_incl_vat": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_costs_per_kwh_from_2027_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_terms_known": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "electricity_per_kwh_excl_vat",
+                    "electricity_per_kwh_incl_vat",
+                    "electricity_normal_per_kwh_incl_vat",
+                    "electricity_offpeak_per_kwh_incl_vat",
+                    "gas_per_m3_excl_vat",
+                    "gas_per_m3_incl_vat",
+                    "fixed_supply_costs_per_month_incl_vat",
+                    "feed_in_compensation_per_kwh_incl_vat",
+                    "feed_in_costs_per_kwh_from_2027_incl_vat",
+                    "feed_in_terms_known"
+                  ],
+                  "additionalProperties": false
+                },
+                "annual_costs_incl_vat": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_supply": {
+                      "type": "number"
+                    },
+                    "gas_supply": {
+                      "type": "number"
+                    },
+                    "fixed_supply_costs": {
+                      "type": "number"
+                    },
+                    "grid_costs": {
+                      "type": "number"
+                    },
+                    "energy_tax": {
+                      "type": "number"
+                    },
+                    "energy_tax_reduction": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation": {
+                      "type": "number"
+                    },
+                    "feed_in_fixed_costs": {
+                      "type": "number"
+                    },
+                    "welcome_bonus": {
+                      "type": "number"
+                    },
+                    "total_year1_incl_bonus": {
+                      "type": "number"
+                    },
+                    "total_excl_bonus": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "electricity_supply",
+                    "gas_supply",
+                    "fixed_supply_costs",
+                    "grid_costs",
+                    "energy_tax",
+                    "energy_tax_reduction",
+                    "feed_in_compensation",
+                    "feed_in_fixed_costs",
+                    "welcome_bonus",
+                    "total_year1_incl_bonus",
+                    "total_excl_bonus"
+                  ],
+                  "additionalProperties": false
+                },
+                "monthly_cost_excl_bonus": {
+                  "type": "number"
+                },
+                "monthly_cost_incl_bonus": {
+                  "type": "number"
+                },
+                "signup_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_type": {
+                  "type": "string",
+                  "enum": [
+                    "affiliate",
+                    "supplier_direct",
+                    "unavailable"
+                  ]
+                },
+                "tariffs_verified_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "solar": {
+                  "type": "object",
+                  "properties": {
+                    "annual_cost_with_solar_contract_from_today": {
+                      "type": "number"
+                    },
+                    "annual_cost_with_solar_without_net_metering": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "annual_cost_without_solar": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "solar_benefit_contract_from_today": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "net_metering_effect": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "annual_cost_with_solar_contract_from_today",
+                    "annual_cost_with_solar_without_net_metering",
+                    "annual_cost_without_solar",
+                    "solar_benefit_contract_from_today",
+                    "net_metering_effect"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "rank",
+                "supplier",
+                "product_name",
+                "contract_type",
+                "contract_duration_months",
+                "green_electricity",
+                "price_basis",
+                "tariffs",
+                "annual_costs_incl_vat",
+                "monthly_cost_excl_bonus",
+                "monthly_cost_incl_bonus",
+                "signup_url",
+                "link_type",
+                "tariffs_verified_on",
+                "solar"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_timestamps": {
+            "type": "object",
+            "properties": {
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip waarop deze vergelijking is berekend."
+              },
+              "supplier_tariffs_retrieved_at": {
+                "description": "Ophaaltijd van tariefdata; geen bewijs van een broncontrole.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_date": {
+                "description": "Datum van de gebruikte marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_fetched_at": {
+                "description": "Ophaaltijd van marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "calculated_at",
+              "supplier_tariffs_retrieved_at",
+              "market_prices_date",
+              "market_prices_fetched_at"
+            ],
+            "additionalProperties": false
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Bron van de berekening: wattyenergie.nl."
+              },
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip van de berekening, niet de controledatum van tarieven."
+              },
+              "tariffs_checked_on": {
+                "description": "Oudste bekende broncontroledatum onder de getoonde aanbiedingen; null als geen controledatum bekend is.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "description": "Nieuwste bekende broncontroledatum onder de getoonde aanbiedingen.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "offers_without_check_date": {
+                "type": "number",
+                "description": "Aantal getoonde aanbiedingen zonder vastgelegde broncontroledatum."
+              },
+              "source_statement": {
+                "type": "string",
+                "description": "Noem deze bronvermelding bij de bedragen; vermeld ook de onzekerheid over ontbrekende controles."
+              },
+              "calculation_url": {
+                "type": "string",
+                "description": "Controlelink die dezelfde invoer op de bestaande Watty-resultatenpagina opent."
+              },
+              "calculation_url_note": {
+                "type": "string",
+                "description": "Toelichting en beperkingen van de controlelink."
+              }
+            },
+            "required": [
+              "source",
+              "calculated_at",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "offers_without_check_date",
+              "source_statement",
+              "calculation_url",
+              "calculation_url_note"
+            ],
+            "additionalProperties": false
+          },
+          "affiliate_disclosure": {
+            "type": "string"
+          },
+          "personal_comparison_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "input_used",
+          "net_metering_months_in_first_contract_year",
+          "offers",
+          "assumptions",
+          "notes",
+          "data_timestamps",
+          "verification",
+          "affiliate_disclosure",
+          "personal_comparison_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Zonnepanelen en salderen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_comparison_link",
+      "title": "Link naar persoonlijke vergelijking",
+      "description": "Maak een link naar de volledige persoonlijke vergelijking op www.wattyenergie.nl met het verbruik ingevuld. Gebruik deze als de gebruiker alle aanbiedingen wil zien, zijn huidige contract wil invullen of gratis besparingsalerts wil.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "has_solar": {
+            "description": "Heeft het huishouden zonnepanelen?",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "solar_production_kwh": {
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          }
+        },
+        "required": [
+          "gas_m3"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "personal_comparison_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "personal_comparison_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Link naar persoonlijke vergelijking",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_supplier_price_changes",
+      "title": "Prijswijzigingen leveranciers",
+      "description": "Laatst bekende tariefwijziging per energieleverancier met ingangsdatum en bron, of (zonder leverancier) welke leveranciers per de eerstvolgende 1 januari duurder of goedkoper worden. Alleen gedateerde, controleerbare bronnen; anders status \"onbekend\" (nog geen wijziging bekend).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "description": "Leverancier (naam of slug, bijv. 'vattenfall' of 'Eneco'). Leeg = overzicht welke leveranciers per de eerstvolgende 1 januari duurder of goedkoper worden.",
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "supplier",
+              "overview"
+            ]
+          },
+          "answer": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "bekend",
+              "onbekend"
+            ]
+          },
+          "supplier": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "page_url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "page_url"
+            ],
+            "additionalProperties": false
+          },
+          "upcoming_change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "supplierSlug": {
+                    "type": "string"
+                  },
+                  "supplierName": {
+                    "type": "string"
+                  },
+                  "effectiveDate": {
+                    "type": "string"
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "duurder",
+                      "goedkoper",
+                      "gemengd",
+                      "gelijk"
+                    ]
+                  },
+                  "contractScope": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "elecChangePerKwh": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "gasChangePerM3": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "fixedChangePerMonth": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "sourceUrl": {
+                    "type": "string"
+                  },
+                  "sourceTitle": {
+                    "type": "string"
+                  },
+                  "sourceDate": {
+                    "type": "string"
+                  },
+                  "verifiedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "supplierSlug",
+                  "supplierName",
+                  "effectiveDate",
+                  "direction",
+                  "contractScope",
+                  "summary",
+                  "elecChangePerKwh",
+                  "gasChangePerM3",
+                  "fixedChangePerMonth",
+                  "sourceUrl",
+                  "sourceTitle",
+                  "sourceDate",
+                  "verifiedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_past_change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "supplierSlug": {
+                    "type": "string"
+                  },
+                  "supplierName": {
+                    "type": "string"
+                  },
+                  "effectiveDate": {
+                    "type": "string"
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "duurder",
+                      "goedkoper",
+                      "gemengd",
+                      "gelijk"
+                    ]
+                  },
+                  "contractScope": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "elecChangePerKwh": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "gasChangePerM3": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "fixedChangePerMonth": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "sourceUrl": {
+                    "type": "string"
+                  },
+                  "sourceTitle": {
+                    "type": "string"
+                  },
+                  "sourceDate": {
+                    "type": "string"
+                  },
+                  "verifiedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "supplierSlug",
+                  "supplierName",
+                  "effectiveDate",
+                  "direction",
+                  "contractScope",
+                  "summary",
+                  "elecChangePerKwh",
+                  "gasChangePerM3",
+                  "fixedChangePerMonth",
+                  "sourceUrl",
+                  "sourceTitle",
+                  "sourceDate",
+                  "verifiedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplierSlug": {
+                  "type": "string"
+                },
+                "supplierName": {
+                  "type": "string"
+                },
+                "effectiveDate": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "duurder",
+                    "goedkoper",
+                    "gemengd",
+                    "gelijk"
+                  ]
+                },
+                "contractScope": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "elecChangePerKwh": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gasChangePerM3": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fixedChangePerMonth": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "sourceTitle": {
+                  "type": "string"
+                },
+                "sourceDate": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "supplierSlug",
+                "supplierName",
+                "effectiveDate",
+                "direction",
+                "contractScope",
+                "summary",
+                "elecChangePerKwh",
+                "gasChangePerM3",
+                "fixedChangePerMonth",
+                "sourceUrl",
+                "sourceTitle",
+                "sourceDate",
+                "verifiedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "effective_date": {
+            "type": "string"
+          },
+          "more_expensive": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplierSlug": {
+                  "type": "string"
+                },
+                "supplierName": {
+                  "type": "string"
+                },
+                "effectiveDate": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "duurder",
+                    "goedkoper",
+                    "gemengd",
+                    "gelijk"
+                  ]
+                },
+                "contractScope": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "elecChangePerKwh": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gasChangePerM3": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fixedChangePerMonth": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "sourceTitle": {
+                  "type": "string"
+                },
+                "sourceDate": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "supplierSlug",
+                "supplierName",
+                "effectiveDate",
+                "direction",
+                "contractScope",
+                "summary",
+                "elecChangePerKwh",
+                "gasChangePerM3",
+                "fixedChangePerMonth",
+                "sourceUrl",
+                "sourceTitle",
+                "sourceDate",
+                "verifiedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cheaper": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplierSlug": {
+                  "type": "string"
+                },
+                "supplierName": {
+                  "type": "string"
+                },
+                "effectiveDate": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "duurder",
+                    "goedkoper",
+                    "gemengd",
+                    "gelijk"
+                  ]
+                },
+                "contractScope": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "elecChangePerKwh": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gasChangePerM3": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fixedChangePerMonth": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "sourceTitle": {
+                  "type": "string"
+                },
+                "sourceDate": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "supplierSlug",
+                "supplierName",
+                "effectiveDate",
+                "direction",
+                "contractScope",
+                "summary",
+                "elecChangePerKwh",
+                "gasChangePerM3",
+                "fixedChangePerMonth",
+                "sourceUrl",
+                "sourceTitle",
+                "sourceDate",
+                "verifiedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "mixed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplierSlug": {
+                  "type": "string"
+                },
+                "supplierName": {
+                  "type": "string"
+                },
+                "effectiveDate": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "duurder",
+                    "goedkoper",
+                    "gemengd",
+                    "gelijk"
+                  ]
+                },
+                "contractScope": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "elecChangePerKwh": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gasChangePerM3": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fixedChangePerMonth": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "sourceTitle": {
+                  "type": "string"
+                },
+                "sourceDate": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "supplierSlug",
+                "supplierName",
+                "effectiveDate",
+                "direction",
+                "contractScope",
+                "summary",
+                "elecChangePerKwh",
+                "gasChangePerM3",
+                "fixedChangePerMonth",
+                "sourceUrl",
+                "sourceTitle",
+                "sourceDate",
+                "verifiedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unchanged": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplierSlug": {
+                  "type": "string"
+                },
+                "supplierName": {
+                  "type": "string"
+                },
+                "effectiveDate": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "duurder",
+                    "goedkoper",
+                    "gemengd",
+                    "gelijk"
+                  ]
+                },
+                "contractScope": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "elecChangePerKwh": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gasChangePerM3": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "fixedChangePerMonth": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "sourceTitle": {
+                  "type": "string"
+                },
+                "sourceDate": {
+                  "type": "string"
+                },
+                "verifiedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "supplierSlug",
+                "supplierName",
+                "effectiveDate",
+                "direction",
+                "contractScope",
+                "summary",
+                "elecChangePerKwh",
+                "gasChangePerM3",
+                "fixedChangePerMonth",
+                "sourceUrl",
+                "sourceTitle",
+                "sourceDate",
+                "verifiedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "no_change_known": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_suppliers": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string"
+          },
+          "page_url": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "answer",
+          "method",
+          "page_url",
+          "checked_at"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Prijswijzigingen leveranciers",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_energy_price_history",
+      "title": "Prijshistorie stroom en gas",
+      "description": "Gemiddelde stroomprijs per kWh en gasprijs per m³ per jaar sinds 2018 (incl. energiebelasting, ODE en btw) volgens CBS, plus de laatst gepubliceerde maand.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "number"
+                },
+                "months": {
+                  "type": "number"
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "electricity_per_kwh_incl_tax_vat": {
+                  "type": "number"
+                },
+                "electricity_delivery_per_kwh_incl_vat": {
+                  "type": "number"
+                },
+                "gas_per_m3_incl_tax_vat": {
+                  "type": "number"
+                },
+                "gas_delivery_per_m3_incl_vat": {
+                  "type": "number"
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "year",
+                "months",
+                "complete",
+                "electricity_per_kwh_incl_tax_vat",
+                "electricity_delivery_per_kwh_incl_vat",
+                "gas_per_m3_incl_tax_vat",
+                "gas_delivery_per_m3_incl_vat",
+                "notes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "latest_month": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string"
+              },
+              "electricity_per_kwh_incl_tax_vat": {
+                "type": "number"
+              },
+              "gas_per_m3_incl_tax_vat": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "month",
+              "electricity_per_kwh_incl_tax_vat",
+              "gas_per_m3_incl_tax_vat"
+            ],
+            "additionalProperties": false
+          },
+          "method": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "urls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tables": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "period": {
+                      "type": "string"
+                    },
+                    "modified": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "period",
+                    "modified"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "fetched_at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "urls",
+              "tables",
+              "fetched_at"
+            ],
+            "additionalProperties": false
+          },
+          "page_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "years",
+          "latest_month",
+          "method",
+          "source",
+          "page_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Prijshistorie stroom en gas",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_energy_tax_rates",
+      "title": "Energiebelasting per jaar",
+      "description": "Energiebelasting op stroom en gas en de belastingvermindering per jaar (2025, 2026 en voorlopig 2027), excl. en incl. btw, met bron. Optioneel een rekenvoorbeeld voor een verbruik.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "description": "Jaar (bijv. 2026 of 2027). Leeg = alle bekende jaren.",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "electricity_kwh": {
+            "description": "Optioneel: stroomverbruik per jaar voor een rekenvoorbeeld",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "gas_m3": {
+            "description": "Optioneel: gasverbruik per jaar voor een rekenvoorbeeld",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "definitief",
+                    "voorlopig"
+                  ]
+                },
+                "electricity_per_kwh_excl_vat": {
+                  "type": "number"
+                },
+                "electricity_per_kwh_incl_vat": {
+                  "type": "number"
+                },
+                "gas_per_m3_excl_vat": {
+                  "type": "number"
+                },
+                "gas_per_m3_incl_vat": {
+                  "type": "number"
+                },
+                "tax_reduction_per_year_excl_vat": {
+                  "type": "number"
+                },
+                "tax_reduction_per_year_incl_vat": {
+                  "type": "number"
+                },
+                "vat_rate": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "checked_at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "year",
+                "status",
+                "electricity_per_kwh_excl_vat",
+                "electricity_per_kwh_incl_vat",
+                "gas_per_m3_excl_vat",
+                "gas_per_m3_incl_vat",
+                "tax_reduction_per_year_excl_vat",
+                "tax_reduction_per_year_incl_vat",
+                "vat_rate",
+                "note",
+                "sources",
+                "checked_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "example_for_usage": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "number"
+                    },
+                    "electricity": {
+                      "type": "number"
+                    },
+                    "gas": {
+                      "type": "number"
+                    },
+                    "reduction": {
+                      "type": "number"
+                    },
+                    "net": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "electricity",
+                    "gas",
+                    "reduction",
+                    "net",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "years",
+          "example_for_usage",
+          "page_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Energiebelasting per jaar",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_home_battery",
+      "title": "Thuisbatterij doorrekenen",
+      "description": "Bereken wat een thuisbatterij bespaart bij jouw verbruik, opwek en contract (2026 met salderen, vanaf 2027 zonder), de terugverdientijd bij een opgegeven prijs, of tot welke prijs hij zich terugverdient. Met alle aannames en bronnen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_usage_kwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Totaal stroomverbruik per jaar in kWh, inclusief direct gebruikte zonnestroom"
+          },
+          "solar_production_kwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Opwek van de zonnepanelen per jaar in kWh"
+          },
+          "feed_in_kwh": {
+            "description": "Teruglevering per jaar in kWh (jaarnota). Leeg = aanname 30% direct eigen verbruik (Milieu Centraal).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Contractvorm (standaard vast). Bij dynamisch wordt handelen op uurprijzen niet meegerekend.",
+            "type": "string",
+            "enum": [
+              "vast",
+              "variabel",
+              "dynamisch"
+            ]
+          },
+          "battery_capacity_kwh": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 100,
+            "description": "Bruikbare capaciteit van de batterij in kWh"
+          },
+          "battery_price_eur": {
+            "description": "Prijs incl. installatie uit een offerte. Leeg = geen terugverdientijd, wel de maximale prijs om binnen de levensduur terug te verdienen. Verzin geen prijs.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "electricity_price_per_kwh": {
+            "description": "Stroomtarief incl. energiebelasting en btw. Leeg = CBS-gemiddelde.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 2
+          },
+          "feed_in_compensation_per_kwh": {
+            "description": "Terugleververgoeding per kWh. Leeg = wettelijk minimum.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "feed_in_costs_per_kwh": {
+            "description": "Terugleverkosten per kWh (standaard 0)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "lifetime_years": {
+            "description": "Levensduur in jaren (standaard 10, aanname)",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "electricity_usage_kwh",
+          "solar_production_kwh",
+          "battery_capacity_kwh"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "terugverdiend",
+              "twijfel",
+              "niet_terugverdiend",
+              "geen_prijs",
+              "geen_besparing"
+            ]
+          },
+          "annual_savings_2026": {
+            "type": "number"
+          },
+          "annual_savings_from_2027": {
+            "type": "number"
+          },
+          "payback_years": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_price_for_payback_eur": {
+            "type": "number"
+          },
+          "battery_supplies_kwh_per_year": {
+            "type": "number"
+          },
+          "battery_stores_kwh_per_year": {
+            "type": "number"
+          },
+          "self_consumption_without_battery_pct": {
+            "type": "number"
+          },
+          "self_consumption_with_battery_pct": {
+            "type": "number"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isAssumption": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "value",
+                "source",
+                "sourceUrl",
+                "isAssumption"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_estimate": {
+            "type": "boolean"
+          },
+          "calculated_at": {
+            "type": "string"
+          },
+          "page_url": {
+            "type": "string"
+          },
+          "compare_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "verdict",
+          "annual_savings_2026",
+          "annual_savings_from_2027",
+          "payback_years",
+          "max_price_for_payback_eur",
+          "battery_supplies_kwh_per_year",
+          "battery_stores_kwh_per_year",
+          "self_consumption_without_battery_pct",
+          "self_consumption_with_battery_pct",
+          "inputs_used",
+          "assumptions",
+          "warnings",
+          "is_estimate",
+          "calculated_at",
+          "page_url",
+          "compare_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Thuisbatterij doorrekenen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

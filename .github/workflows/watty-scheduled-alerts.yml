@@ -1,0 +1,37 @@
+name: Watty daily monitoring wake-up
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: watty-scheduled-alerts
+  cancel-in-progress: false
+jobs:
+  wake:
+    if: vars.WATTY_AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Call the scheduled due-check with short-lived GitHub identity
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const endpoint = 'https://www.wattyenergie.nl/api/alerts/admin/scheduled-run';
+          const identityUrl = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          identityUrl.searchParams.set('audience', endpoint);
+          const identity = await fetch(identityUrl, {
+            headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+          });
+          if (!identity.ok) throw new Error('Could not obtain scheduler identity');
+          const { value } = await identity.json();
+          if (!value) throw new Error('Missing scheduler identity');
+          const result = await fetch(endpoint, {
+            method: 'POST', headers: { Authorization: `Bearer ${value}` },
+            signal: AbortSignal.timeout(30 * 60 * 1000),
+          });
+          if (!result.ok) throw new Error(`Scheduled due-check returned HTTP ${result.status}`);
+          console.log('Scheduled due-check accepted:', await result.text());
+          NODE
