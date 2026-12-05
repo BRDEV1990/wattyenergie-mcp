@@ -4,7 +4,7 @@ Public integration material only, at https://github.com/BRDEV1990/wattyenergie-m
 
 ## Release status
 
-The 3.0.0 catalogue describes the prepared 28-tool release, not proof that it is deployed. On 4 December 2026 the public endpoint was independently checked as 2.0.0 with 11 tools. Version 2.0.0 was actually published and independently verified as active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.BRDEV1990%2Fwattyenergie) at 21:11 UTC on that date, using `registry/live-server.json`. The publishing workflow refuses a release whose version differs from the live endpoint. Check `/mcp/health` and `tools/list` for the authoritative current deployment. This Registry entry is not ChatGPT App Directory approval or acceptance by other directories.
+On 5 December 2026 the public endpoint was independently verified as version 3.0.0 with 28 tools. Version 3.0.0 is active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=wattyenergie), published at 06:37 UTC. The previous 2.0.0 release remains in the Registry history. `registry/live-server.json` and `registry/live-tools.json` are snapshots verified against production health and the remote `tools/list`. Glama has the public connector; its page may take time to refresh the new tool count. Registry publication is not ChatGPT App Directory approval or acceptance by other directories.
 
 - Endpoint: https://www.wattyenergie.nl/mcp
 - Protocol: Streamable HTTP, remote-only, stateless, no npm install.
@@ -16,7 +16,7 @@ The 3.0.0 catalogue describes the prepared 28-tool release, not proof that it is
 
 ## Capabilities and limitations
 
-The prepared 3.0.0 release has 28 tools to compare Dutch household contracts using the website engine, analyse shared contract text, provide a safe PDF-upload handoff, calculate solar/heating/battery scenarios, plan EV charging with published hours, and request mailbox-confirmed savings alerts. A tool never signs an energy contract. Do not assume these added functions exist on the 2.0.0 deployment.
+The live 3.0.0 release has 28 tools to compare Dutch household contracts using the website engine, analyse shared contract text, provide a safe PDF-upload handoff, calculate solar/heating/battery scenarios, plan EV charging with published hours, and request mailbox-confirmed savings alerts. A tool never signs an energy contract.
 
 Supplier tariffs use the existing Selectra snapshot. Dynamic day-ahead prices use EnergyZero. CBS monthly consumer tariffs support explicitly labelled statistical baseline scenarios, **not** EPEX/TTF futures. Missing or stale data are not replaced with invented quotes. Every response must be read together with its units, tax basis, sources, assumptions and timestamps.
 

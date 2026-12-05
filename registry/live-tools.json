@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-04T21:10:29.425Z",
+  "checked_at": "2026-12-05T06:44:34.726Z",
   "endpoint": "https://www.wattyenergie.nl/mcp",
-  "server_version": "2.0.0",
+  "server_version": "3.0.0",
   "tools": [
     {
       "name": "compare_energy_contracts",
@@ -4226,6 +4226,1387 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "create_savings_alert",
+      "title": "Meld je aan voor bespaaralerts",
+      "description": "Meld een gebruiker aan voor gratis e-mailalerts zodra een contract de opgegeven netto bespaardrempel haalt. Alleen na een uitdrukkelijke gebruikersvraag en toestemming voor e-mail. Vereist e-mailadres, jaarverbruik en huidige stroomtarief inclusief energiebelasting en btw; bij gasverbruik ook het huidige gastarief. De alert start pas nadat de gebruiker de bevestigingsmail zelf heeft bevestigd.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "E-mailadres waarop je de alerts wilt ontvangen."
+          },
+          "email_notifications_consent": {
+            "type": "boolean",
+            "const": true,
+            "description": "Alleen true als de gebruiker uitdrukkelijk heeft gevraagd om bespaaralerts per e-mail."
+          },
+          "electricity_kwh": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 50000,
+            "description": "Jaarlijks stroomverbruik in kWh."
+          },
+          "gas_m3": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Jaarlijks gasverbruik in m³, 0 voor een woning zonder gas."
+          },
+          "current_electricity_rate_incl_tax": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 2,
+            "description": "Huidig stroomtarief in €/kWh, inclusief energiebelasting en btw zoals op de jaarnota."
+          },
+          "current_gas_rate_incl_tax": {
+            "description": "Huidig gastarief in €/m³, inclusief energiebelasting en btw. Verplicht als gas_m3 groter is dan 0.",
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 5
+          },
+          "current_fixed_costs_per_month": {
+            "description": "Huidige vaste leveringskosten per maand voor stroom en gas samen. Zonder dit bedrag rekent Watty voorzichtig met €0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "current_contract_type": {
+            "description": "Huidige contractvorm, indien bekend.",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "unknown"
+            ]
+          },
+          "current_contract_end_date": {
+            "description": "Einddatum van het huidige contract, YYYY-MM-DD, indien bekend.",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "current_cancellation_fee": {
+            "description": "Werkelijke opzegvergoeding in euro. Onbekend weglaten, niet als €0 invullen.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom. Zonder opgave geldt de standaard 3x25A.",
+            "type": "string",
+            "enum": [
+              "1x10A",
+              "3x25A",
+              "3x35A",
+              "3x50A",
+              "3x63A",
+              "3x80A"
+            ]
+          },
+          "gas_meter": {
+            "description": "Gasmeter, indien bekend. Zonder opgave geldt standaard G4/G6.",
+            "type": "string",
+            "enum": [
+              "G6",
+              "G10",
+              "G16",
+              "G25"
+            ]
+          },
+          "savings_threshold_eur_per_month": {
+            "description": "Minimale netto besparing per maand voor een e-mailalert; standaard €20.",
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100
+          },
+          "meter_type": {
+            "description": "Enkele meter of dubbele meter; standaard enkele meter.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "contract_type": {
+            "description": "Welke contractvormen mogen worden meegenomen; standaard alle.",
+            "type": "string",
+            "enum": [
+              "any",
+              "fixed",
+              "variable",
+              "dynamic"
+            ]
+          },
+          "green_only": {
+            "description": "Alleen groene contracten; standaard false.",
+            "type": "boolean"
+          },
+          "has_solar": {
+            "description": "Heeft de gebruiker zonnepanelen; standaard false.",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijks teruggeleverde stroom in kWh.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "current_supplier": {
+            "description": "Huidige energieleverancier, indien bekend.",
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "email",
+          "email_notifications_consent",
+          "electricity_kwh",
+          "gas_m3",
+          "current_electricity_rate_incl_tax"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "needs_input",
+              "confirmation_pending",
+              "approval_pending",
+              "request_received",
+              "rate_limited",
+              "email_unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Meld je aan voor bespaaralerts",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "manage_savings_alert",
+      "title": "Wijzig je bespaardrempel",
+      "description": "Vraag een wijziging van de maandelijkse netto bespaardrempel aan voor een bestaande bespaaralert. Stuur alleen na een expliciet verzoek. Watty mailt een eenmalige bevestigingslink naar het opgegeven e-mailadres; de drempel verandert pas nadat de eigenaar van dat adres de wijziging bevestigt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "E-mailadres dat bij de bespaaralert hoort."
+          },
+          "new_savings_threshold_eur_per_month": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100,
+            "description": "Nieuwe minimale netto besparing per maand."
+          }
+        },
+        "required": [
+          "email",
+          "new_savings_threshold_eur_per_month"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "needs_input",
+              "confirmation_pending",
+              "approval_pending",
+              "request_received",
+              "rate_limited",
+              "email_unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Wijzig je bespaardrempel",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "cancel_savings_alert",
+      "title": "Schakel je bespaaralert uit",
+      "description": "Vraag het uitschakelen van een bestaande bespaaralert aan. Vereist een duidelijke annuleringsvraag. Watty mailt een eenmalige bevestigingslink naar het opgegeven e-mailadres; de alert blijft actief totdat de eigenaar van dat adres het uitschakelen bevestigt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "E-mailadres dat bij de bespaaralert hoort."
+          },
+          "confirm_cancellation": {
+            "type": "boolean",
+            "const": true,
+            "description": "Alleen true als de gebruiker duidelijk heeft gevraagd de bespaaralert uit te schakelen."
+          }
+        },
+        "required": [
+          "email",
+          "confirm_cancellation"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "needs_input",
+              "confirmation_pending",
+              "approval_pending",
+              "request_received",
+              "rate_limited",
+              "email_unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Schakel je bespaaralert uit",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "analyze_energy_contract",
+      "description": "Analyseer door de gebruiker gedeelde contracttekst. Vereist expliciete toestemming; geef nooit adres/IBAN/klantnummer door. Zonder tekst volgt een veilige PDF-uploadmogelijkheid op de website. PDF wordt niet bewaard; een upload is geen toestemming voor e-mailalerts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "description": "Gebruiker heeft expliciet toestemming voor contractanalyse gegeven."
+          },
+          "contract_text": {
+            "description": "Door de gebruiker gedeelde contracttekst, zonder onnodige persoonsgegevens. Geen URL of base64.",
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 50000
+          }
+        },
+        "required": [
+          "consent"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_savings_alert_status",
+      "description": "Verstuur op expliciet verzoek een eenmalige statuslink naar het opgegeven e-mailadres. Alleen de mailboxhouder ziet of de alert actief is en welke drempel geldt. Geen status of beheerlink in de chat.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "confirm_send_email": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "email",
+          "confirm_send_email"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "update_savings_alert",
+      "description": "Vraag een aanpassing van de maandelijkse netto-bespaardrempel aan. Stuurt een e-mail op expliciet verzoek; de wijziging gaat pas in na mailboxbevestiging. Bestaande manage_savings_alert blijft ondersteund.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "savings_threshold_eur_per_month": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100
+          },
+          "confirm_send_email": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "email",
+          "savings_threshold_eur_per_month",
+          "confirm_send_email"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "compare_current_contract",
+      "description": "Vergelijk het eigen huidige contract met dezelfde rekenmotor als WattyEnergie. Vraag ontbrekende tarieven uit; verzin geen opzegvergoeding en trek die niet van de contractprijs af, maar van de netto besparing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "has_solar": {
+            "description": "Heeft het huishouden zonnepanelen?",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "solar_production_kwh": {
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          },
+          "current": {
+            "description": "Gegevens van het huidige contract",
+            "type": "object",
+            "properties": {
+              "supplier": {
+                "description": "Huidige leverancier",
+                "type": "string",
+                "maxLength": 80
+              },
+              "electricity_rate": {
+                "description": "Huidig stroomtarief in €/kWh (enkel tarief)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "electricity_normal_rate": {
+                "description": "Huidig normaaltarief in €/kWh (dubbele meter)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "electricity_offpeak_rate": {
+                "description": "Huidig daltarief in €/kWh (dubbele meter)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "gas_rate": {
+                "description": "Huidig gastarief in €/m³",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "fixed_costs_per_month": {
+                "description": "Huidige vaste leveringskosten per maand (stroom + gas samen, zonder netbeheerkosten)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "fixed_costs_per_year": {
+                "description": "Huidige vaste leveringskosten per jaar (alternatief voor per maand)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2400
+              },
+              "tariffs_include_taxes": {
+                "description": "true (standaard) = tarieven inclusief energiebelasting en btw, zoals op de jaarafrekening; false = kale leveringstarieven",
+                "type": "boolean"
+              },
+              "feed_in_compensation_per_kwh": {
+                "description": "Huidige terugleververgoeding in €/kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "contract_kind": {
+                "description": "Soort huidig contract",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "unknown"
+                ]
+              },
+              "contract_end_date": {
+                "description": "Einddatum huidig contract (JJJJ-MM-DD)",
+                "type": "string",
+                "maxLength": 20
+              },
+              "cancellation_fee": {
+                "description": "Opzegvergoeding bij overstappen in euro, als bekend",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
+          }
+        },
+        "required": [
+          "gas_m3"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_switching_penalty",
+      "description": "Bereken een indicatie van de opzegvergoeding uitsluitend met actuele door gebruiker aangeleverde leverancier-referentietarieven en resterend verbruik. Vraag bij ontbrekende gegevens om de bevestigde vergoeding; onbekend is nooit nul.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "confirmed_fee_eur": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "contract_start_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "contract_end_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "remaining_electricity_kwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "remaining_gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "current_electricity_delivery_excl_tax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "reference_electricity_delivery_excl_tax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "current_gas_delivery_excl_tax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "reference_gas_delivery_excl_tax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "reference_source_url": {
+            "type": "string",
+            "pattern": "^https:\\/\\/"
+          },
+          "reference_verified_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_energy_price_forecast",
+      "description": "Gepubliceerde dagprijzen of een reproduceerbaar CBS-maandscenario voor stroom en gas. Geen futuresfeed. Zevendaagse voorspelling expliciet niet beschikbaar; langere horizons bevatten historische toetsing en onzekerheid, geen gegarandeerde toekomstige offerte.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fuel": {
+            "type": "string",
+            "enum": [
+              "electricity",
+              "gas",
+              "both"
+            ]
+          },
+          "horizon": {
+            "default": "30d",
+            "type": "string",
+            "enum": [
+              "today",
+              "tomorrow",
+              "7d",
+              "30d",
+              "3m",
+              "12m"
+            ]
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_electricity_price_forecast",
+      "description": "Stroomprijsverwachting met bron, prijsbasis, model, historische fout en beperkingen. Vandaag/morgen zijn gepubliceerde prijzen als beschikbaar; langere horizons zijn CBS-consumentenscenario's, geen beursquotes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "horizon": {
+            "default": "30d",
+            "type": "string",
+            "enum": [
+              "today",
+              "tomorrow",
+              "7d",
+              "30d",
+              "3m",
+              "12m"
+            ]
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_gas_price_forecast",
+      "description": "Gasprijsverwachting met bron, prijsbasis, model en onzekerheid. Geen live TTF-futures. Onbekende dagprijzen blijven onbekend; CBS-scenario's zijn geen persoonlijke contracttarieven.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "horizon": {
+            "default": "30d",
+            "type": "string",
+            "enum": [
+              "today",
+              "tomorrow",
+              "7d",
+              "30d",
+              "3m",
+              "12m"
+            ]
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_energy_market_trends",
+      "description": "Vergelijk twee volledige CBS-jaren en geef gedateerde leverancierswijzigingen. Historische gemiddelden zijn geen voorspelling en geen live beurskoers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_energy_market_summary",
+      "description": "Vat de werkelijk beschikbare Nederlandse marktdata samen: gepubliceerde stroom- en gasprijzen, historie, bronnen, tijdstempels en expliciete datagaten. Geen verzonnen nieuws of geopolitieke verklaring.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "analyze_best_switching_moment",
+      "description": "Vergelijk actuele vaste, variabele en dynamische opties met het huidige contract, inclusief bekende opzegvergoeding. Geef de beste actuele deals plus monitoring; voorspel geen gegarandeerd gunstiger toekomstig overstapmoment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "has_solar": {
+            "description": "Heeft het huishouden zonnepanelen?",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "solar_production_kwh": {
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          },
+          "current": {
+            "description": "Gegevens van het huidige contract",
+            "type": "object",
+            "properties": {
+              "supplier": {
+                "description": "Huidige leverancier",
+                "type": "string",
+                "maxLength": 80
+              },
+              "electricity_rate": {
+                "description": "Huidig stroomtarief in €/kWh (enkel tarief)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "electricity_normal_rate": {
+                "description": "Huidig normaaltarief in €/kWh (dubbele meter)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "electricity_offpeak_rate": {
+                "description": "Huidig daltarief in €/kWh (dubbele meter)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "gas_rate": {
+                "description": "Huidig gastarief in €/m³",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "fixed_costs_per_month": {
+                "description": "Huidige vaste leveringskosten per maand (stroom + gas samen, zonder netbeheerkosten)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "fixed_costs_per_year": {
+                "description": "Huidige vaste leveringskosten per jaar (alternatief voor per maand)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2400
+              },
+              "tariffs_include_taxes": {
+                "description": "true (standaard) = tarieven inclusief energiebelasting en btw, zoals op de jaarafrekening; false = kale leveringstarieven",
+                "type": "boolean"
+              },
+              "feed_in_compensation_per_kwh": {
+                "description": "Huidige terugleververgoeding in €/kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "contract_kind": {
+                "description": "Soort huidig contract",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "unknown"
+                ]
+              },
+              "contract_end_date": {
+                "description": "Einddatum huidig contract (JJJJ-MM-DD)",
+                "type": "string",
+                "maxLength": 20
+              },
+              "cancellation_fee": {
+                "description": "Opzegvergoeding bij overstappen in euro, als bekend",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
+          }
+        },
+        "required": [
+          "gas_m3"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_cheap_electricity_hours",
+      "description": "Vind het goedkoopste aaneengesloten gepubliceerde uurvenster voor laden of apparaten, uitsluitend toekomstige complete uren. Voor EV: geef benodigde net-kWh en kW, optioneel begin/einde. Geen schatting van ontbrekende uren.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "today",
+            "type": "string",
+            "enum": [
+              "today",
+              "tomorrow"
+            ]
+          },
+          "required_kwh": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 200
+          },
+          "charging_power_kw": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 22
+          },
+          "consecutive_hours": {
+            "default": 3,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "not_before": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "before": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "supplier_markup_incl_vat": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "compare_heating_costs",
+      "description": "Vergelijk gas en warmtepomp voor exact dezelfde nuttige warmte met door gebruiker opgegeven all-in tarieven, COP en ketelrendement. Alleen variabele energiekosten, geen onterechte investeringsclaim.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "useful_heat_kwh": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "electricity_all_in_per_kwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "gas_all_in_per_m3": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10
+          },
+          "heat_pump_cop": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "boiler_efficiency": {
+            "default": 0.9,
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "gas_energy_kwh_per_m3": {
+            "default": 9.77,
+            "type": "number",
+            "minimum": 8,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "useful_heat_kwh",
+          "electricity_all_in_per_kwh",
+          "gas_all_in_per_m3",
+          "heat_pump_cop"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_solar_investment",
+      "description": "Bereken zonnepanelenimpact met de bestaande contractrekenmotor en een eenvoudige terugverdientijd bij de door gebruiker opgegeven investering. Geen gegarandeerd meerjarig rendement; onzeker teruglevertarief blijft herkenbaar.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "electricity_kwh": {
+            "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_normal_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "electricity_offpeak_kwh": {
+            "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "gas_m3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000,
+            "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+          },
+          "meter_type": {
+            "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+            "type": "string",
+            "enum": [
+              "single",
+              "double"
+            ]
+          },
+          "postcode": {
+            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "type": "string",
+            "maxLength": 10
+          },
+          "electricity_connection": {
+            "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+            "type": "string",
+            "maxLength": 12
+          },
+          "gas_meter": {
+            "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+            "type": "string",
+            "maxLength": 5
+          },
+          "solar_production_kwh": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50000,
+            "description": "Jaarlijkse opwek van de zonnepanelen in kWh (vuistregel ca. 850-900 kWh per kWp)"
+          },
+          "solar_export_kwh": {
+            "description": "Jaarlijkse teruglevering in kWh (optioneel; anders 70% van de opwek als aanname)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Aantal contracten (standaard 3)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "investment_eur": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "lifetime_years": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          }
+        },
+        "required": [
+          "gas_m3",
+          "solar_production_kwh",
+          "investment_eur"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
       },
       "execution": {
         "taskSupport": "forbidden"

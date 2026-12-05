@@ -2,10 +2,23 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.BRDEV1990/wattyenergie",
   "title": "WattyEnergie",
-  "description": "Compare Dutch household energy contracts, costs, published prices, solar and battery scenarios.",
-  "version": "2.0.0",
-  "repository": { "url": "https://github.com/BRDEV1990/wattyenergie-mcp", "source": "github" },
+  "description": "Dutch energy comparison, contract analysis, market scenarios and mailbox-confirmed savings alerts.",
+  "version": "3.0.0",
+  "repository": {
+    "url": "https://github.com/BRDEV1990/wattyenergie-mcp",
+    "source": "github"
+  },
   "websiteUrl": "https://www.wattyenergie.nl/ai-energie-assistent/",
-  "icons": [{ "src": "https://www.wattyenergie.nl/logo.png", "mimeType": "image/png" }],
-  "remotes": [{ "type": "streamable-http", "url": "https://www.wattyenergie.nl/mcp" }]
+  "icons": [
+    {
+      "src": "https://www.wattyenergie.nl/logo.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.wattyenergie.nl/mcp"
+    }
+  ]
 }
