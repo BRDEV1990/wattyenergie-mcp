@@ -258,8 +258,12 @@
                 "type": "string"
               },
               "dataLastUpdated": {
-                "type": "string",
-                "description": "Datum van dit API-antwoord. Gebruik verification.tariffs_checked_on voor de echte broncontroledatum."
+                "nullable": true,
+                "description": "Bekende ophaaltijd van de bron, anders null. Niet de antwoorddatum of een nieuwe tariefcontrole. Gebruik verification.tariffs_checked_on voor broncontroledatums.",
+                "type": "string"
+              },
+              "dataLastUpdatedNote": {
+                "type": "string"
               },
               "citationUrl": {
                 "type": "string"
@@ -276,6 +280,7 @@
               "source",
               "version",
               "dataLastUpdated",
+              "dataLastUpdatedNote",
               "citationUrl",
               "license",
               "description"
@@ -589,8 +594,12 @@
                 "type": "string"
               },
               "dataLastUpdated": {
-                "type": "string",
-                "description": "Datum van dit API-antwoord. Gebruik verification.tariffs_checked_on voor de echte broncontroledatum."
+                "nullable": true,
+                "description": "Bekende ophaaltijd van de bron, anders null. Niet de antwoorddatum of een nieuwe tariefcontrole. Gebruik verification.tariffs_checked_on voor broncontroledatums.",
+                "type": "string"
+              },
+              "dataLastUpdatedNote": {
+                "type": "string"
               },
               "citationUrl": {
                 "type": "string"
@@ -607,6 +616,7 @@
               "source",
               "version",
               "dataLastUpdated",
+              "dataLastUpdatedNote",
               "citationUrl",
               "license",
               "description"

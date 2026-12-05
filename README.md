@@ -4,7 +4,9 @@ Public integration material only, at https://github.com/BRDEV1990/wattyenergie-m
 
 ## Release status
 
-On 5 December 2026 the public endpoint was independently verified as version 3.0.0 with 28 tools. Version 3.0.0 is active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=wattyenergie), published at 06:37 UTC. The previous 2.0.0 release remains in the Registry history. `registry/live-server.json` and `registry/live-tools.json` are snapshots verified against production health and the remote `tools/list`. Glama has the public connector; its page may take time to refresh the new tool count. Registry publication is not ChatGPT App Directory approval or acceptance by other directories.
+On 5 December 2026 the public endpoint was independently verified as version 3.0.0 with 28 tools. Version 3.0.0 is active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BRDEV1990%2Fwattyenergie/versions/3.0.0), published at 06:37 UTC. The previous 2.0.0 release remains in the Registry history. `registry/live-server.json` and `registry/live-tools.json` are snapshots verified against production health and the remote `tools/list`. Glama now independently lists all 28 tools (B, 3.4/5 when checked). Registry publication is not ChatGPT Directory approval or acceptance by other directories.
+
+**Prepared update, not yet live:** `server.json` and `generated/tools.json` describe 3.0.1 with bilingual selection guidance, explicit alias boundaries and stronger schemas for existing-contract and email aliases. Until the website is republished, use `registry/live-tools.json` for the verified 3.0.0 definitions. Never publish a Registry version ahead of its matching live endpoint. Plugin ZIP, hosted MCP, REST schema and the separate five-tool stdio package have independent version numbers.
 
 - Endpoint: https://www.wattyenergie.nl/mcp
 - Protocol: Streamable HTTP, remote-only, stateless, no npm install.

@@ -1,10 +1,10 @@
 {
-  "version": "3.0.0",
+  "version": "3.0.1",
   "tools": [
     {
       "name": "compare_energy_contracts",
       "title": "Energiecontracten vergelijken",
-      "description": "Vergelijk actuele Nederlandse energiecontracten (stroom en gas) voor een huishouden op totale jaarkosten, met dezelfde berekening als www.wattyenergie.nl. Geeft per aanbieding tarieven, vaste kosten, netbeheerkosten, energiebelasting, belastingvermindering, welkomstbonus, teruglevervoorwaarden, jaar- en maandkosten en een aanmeldlink. Use for comparing Dutch household electricity and gas contracts.",
+      "description": "Vergelijk actuele Nederlandse energiecontracten (stroom en gas) voor een huishouden op totale jaarkosten, met dezelfde berekening als www.wattyenergie.nl. Geeft per aanbieding tarieven, vaste kosten, netbeheerkosten, energiebelasting, belastingvermindering, welkomstbonus, teruglevervoorwaarden, jaar- en maandkosten en een aanmeldlink.\n\nEnglish: Use for a full Dutch household comparison with filters. Returns ranked offers, complete annual costs, sources and referral links. For a quick top three use get_cheapest_energy_deals; for savings against an existing contract use calculate_energy_savings.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -519,7 +519,7 @@
     {
       "name": "get_cheapest_energy_deals",
       "title": "Goedkoopste energiedeals",
-      "description": "Geef de drie goedkoopste actuele energiecontracten voor een verbruiksprofiel, met jaarkosten, maandbedrag, welkomstbonus en aanmeldlink. Kortere variant van compare_energy_contracts.",
+      "description": "Geef de drie goedkoopste actuele energiecontracten voor een verbruiksprofiel, met jaarkosten, maandbedrag, welkomstbonus en aanmeldlink. Kortere variant van compare_energy_contracts.\n\nEnglish: Use only for a quick top three using annual electricity/gas usage. Shortcut for compare_energy_contracts with limit=3; do not call both for the same question.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1028,7 +1028,7 @@
     {
       "name": "calculate_energy_savings",
       "title": "Besparing berekenen",
-      "description": "Bereken hoeveel een huishouden bespaart door over te stappen: huidige jaarkosten, nieuwe jaarkosten, bruto en netto besparing (na opzegvergoeding) en de beste drie alternatieven met aanmeldlink. Ontbreken huidige tarieven, dan komt status \"needs_input\" met de vragen die nog nodig zijn.",
+      "description": "Bereken hoeveel een huishouden bespaart door over te stappen: huidige jaarkosten, nieuwe jaarkosten, bruto en netto besparing (na opzegvergoeding) en de beste drie alternatieven met aanmeldlink. Ontbreken huidige tarieven, dan komt status \"needs_input\" met de vragen die nog nodig zijn.\n\nEnglish: Use when the user wants savings against their current contract. Supply annual usage and known current tax-inclusive rates and fixed costs. Returns needs_input or current costs and gross/net savings. compare_current_contract is a compatibility alias; do not call both.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1684,7 +1684,7 @@
     {
       "name": "get_current_energy_prices",
       "title": "Actuele energietarieven",
-      "description": "Overzicht van de actuele stroom- en gastarieven per leverancier en contractvorm (vast, variabel, dynamisch), exclusief en inclusief btw en energiebelasting, met vaste kosten en welkomstbonus. Bron: gecontroleerde Selectra-tarieven (laatst bekende stand met tijdstempel).",
+      "description": "Overzicht van de actuele stroom- en gastarieven per leverancier en contractvorm (vast, variabel, dynamisch), exclusief en inclusief btw en energiebelasting, met vaste kosten en welkomstbonus. Bron: gecontroleerde Selectra-tarieven (laatst bekende stand met tijdstempel).\n\nEnglish: Use for a supplier tariff overview, not household annual costs or today's wholesale hourly prices. Returns dated last-known supplier tariffs, tax basis, fixed costs and source information.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2110,7 +2110,7 @@
     {
       "name": "get_dynamic_energy_prices",
       "title": "Dynamische energieprijzen",
-      "description": "Actuele dynamische stroomprijzen per uur (vandaag en, indien gepubliceerd, morgen) en de gasprijs van vandaag, met energiebelasting en de opslagen van leveranciers met een dynamisch contract.",
+      "description": "Actuele dynamische stroomprijzen per uur (vandaag en, indien gepubliceerd, morgen) en de gasprijs van vandaag, met energiebelasting en de opslagen van leveranciers met een dynamisch contract.\n\nEnglish: Use for published hourly electricity and daily gas market prices, with tax and markup information. These are not fixed-contract quotes or guaranteed future annual costs.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -2368,7 +2368,7 @@
     {
       "name": "calculate_solar_impact",
       "title": "Zonnepanelen en salderen",
-      "description": "Bereken per contract wat zonnepanelen opleveren, met terugleververgoeding, terugleverkosten en het einde van salderen op 1 januari 2027, voor een contract dat vandaag start.",
+      "description": "Bereken per contract wat zonnepanelen opleveren, met terugleververgoeding, terugleverkosten en het einde van salderen op 1 januari 2027, voor een contract dat vandaag start.\n\nEnglish: Use for solar production/export impact on contract costs and the 2027 net-metering change. Requires household usage and annual solar production. For investment/payback with a supplied purchase price use calculate_solar_investment.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2920,7 +2920,7 @@
     {
       "name": "get_comparison_link",
       "title": "Link naar persoonlijke vergelijking",
-      "description": "Maak een link naar de volledige persoonlijke vergelijking op www.wattyenergie.nl met het verbruik ingevuld. Gebruik deze als de gebruiker alle aanbiedingen wil zien, zijn huidige contract wil invullen of gratis besparingsalerts wil.",
+      "description": "Maak een link naar de volledige persoonlijke vergelijking op www.wattyenergie.nl met het verbruik ingevuld. Gebruik deze als de gebruiker alle aanbiedingen wil zien, zijn huidige contract wil invullen of gratis besparingsalerts wil.\n\nEnglish: Use when only a prefilled website comparison link is needed. Requires annual usage; returns a URL without running a market comparison.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3020,7 +3020,7 @@
     {
       "name": "get_supplier_price_changes",
       "title": "Prijswijzigingen leveranciers",
-      "description": "Laatst bekende tariefwijziging per energieleverancier met ingangsdatum en bron, of (zonder leverancier) welke leveranciers per de eerstvolgende 1 januari duurder of goedkoper worden. Alleen gedateerde, controleerbare bronnen; anders status \"onbekend\" (nog geen wijziging bekend).",
+      "description": "Laatst bekende tariefwijziging per energieleverancier met ingangsdatum en bron, of (zonder leverancier) welke leveranciers per de eerstvolgende 1 januari duurder of goedkoper worden. Alleen gedateerde, controleerbare bronnen; anders status \"onbekend\" (nog geen wijziging bekend).\n\nEnglish: Use for dated announced supplier price changes. An unknown change is not a zero change; cite the returned source and date.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3685,7 +3685,7 @@
     {
       "name": "get_energy_price_history",
       "title": "Prijshistorie stroom en gas",
-      "description": "Gemiddelde stroomprijs per kWh en gasprijs per m³ per jaar sinds 2018 (incl. energiebelasting, ODE en btw) volgens CBS, plus de laatst gepubliceerde maand.",
+      "description": "Gemiddelde stroomprijs per kWh en gasprijs per m³ per jaar sinds 2018 (incl. energiebelasting, ODE en btw) volgens CBS, plus de laatst gepubliceerde maand.\n\nEnglish: Use for historical Dutch household electricity/gas tariffs from CBS, not today's offers or wholesale futures. Returns annual averages, latest published month and sources.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -3846,7 +3846,7 @@
     {
       "name": "get_energy_tax_rates",
       "title": "Energiebelasting per jaar",
-      "description": "Energiebelasting op stroom en gas en de belastingvermindering per jaar (2025, 2026 en voorlopig 2027), excl. en incl. btw, met bron. Optioneel een rekenvoorbeeld voor een verbruik.",
+      "description": "Energiebelasting op stroom en gas en de belastingvermindering per jaar (2025, 2026 en voorlopig 2027), excl. en incl. btw, met bron. Optioneel een rekenvoorbeeld voor een verbruik.\n\nEnglish: Use for Dutch energy tax, tax reduction and VAT by known year, optionally with an annual-usage example. Preserve provisional labels.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4015,7 +4015,7 @@
     {
       "name": "calculate_home_battery",
       "title": "Thuisbatterij doorrekenen",
-      "description": "Bereken wat een thuisbatterij bespaart bij jouw verbruik, opwek en contract (2026 met salderen, vanaf 2027 zonder), de terugverdientijd bij een opgegeven prijs, of tot welke prijs hij zich terugverdient. Met alle aannames en bronnen.",
+      "description": "Bereken wat een thuisbatterij bespaart bij jouw verbruik, opwek en contract (2026 met salderen, vanaf 2027 zonder), de terugverdientijd bij een opgegeven prijs, of tot welke prijs hij zich terugverdient. Met alle aannames en bronnen.\n\nEnglish: Use for battery savings and simple payback using usage, solar production and battery capacity. Only calculate payback if the user supplies an investment cost; do not invent one.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4232,7 +4232,7 @@
     {
       "name": "create_savings_alert",
       "title": "Meld je aan voor bespaaralerts",
-      "description": "Meld een gebruiker aan voor gratis e-mailalerts zodra een contract de opgegeven netto bespaardrempel haalt. Alleen na een uitdrukkelijke gebruikersvraag en toestemming voor e-mail. Vereist e-mailadres, jaarverbruik en huidige stroomtarief inclusief energiebelasting en btw; bij gasverbruik ook het huidige gastarief. De alert start pas nadat de gebruiker de bevestigingsmail zelf heeft bevestigd.",
+      "description": "Meld een gebruiker aan voor gratis e-mailalerts zodra een contract de opgegeven netto bespaardrempel haalt. Alleen na een uitdrukkelijke gebruikersvraag en toestemming voor e-mail. Vereist e-mailadres, jaarverbruik en huidige stroomtarief inclusief energiebelasting en btw; bij gasverbruik ook het huidige gastarief. De alert start pas nadat de gebruiker de bevestigingsmail zelf heeft bevestigd.\n\nEnglish: Use only after explicit consent to email savings alerts. Needs email, annual usage and current tax-inclusive rates. Sends confirmation email; subscription stays inactive until mailbox approval.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4420,7 +4420,7 @@
     {
       "name": "manage_savings_alert",
       "title": "Wijzig je bespaardrempel",
-      "description": "Vraag een wijziging van de maandelijkse netto bespaardrempel aan voor een bestaande bespaaralert. Stuur alleen na een expliciet verzoek. Watty mailt een eenmalige bevestigingslink naar het opgegeven e-mailadres; de drempel verandert pas nadat de eigenaar van dat adres de wijziging bevestigt.",
+      "description": "Vraag een wijziging van de maandelijkse netto bespaardrempel aan voor een bestaande bespaaralert. Stuur alleen na een expliciet verzoek. Watty mailt een eenmalige bevestigingslink naar het opgegeven e-mailadres; de drempel verandert pas nadat de eigenaar van dat adres de wijziging bevestigt.\n\nEnglish: Compatibility alias for update_savings_alert, retained for existing integrations. Use one or the other, never both. Sends a threshold-change approval email; does not immediately change the alert.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4489,7 +4489,7 @@
     {
       "name": "cancel_savings_alert",
       "title": "Schakel je bespaaralert uit",
-      "description": "Vraag het uitschakelen van een bestaande bespaaralert aan. Vereist een duidelijke annuleringsvraag. Watty mailt een eenmalige bevestigingslink naar het opgegeven e-mailadres; de alert blijft actief totdat de eigenaar van dat adres het uitschakelen bevestigt.",
+      "description": "Vraag het uitschakelen van een bestaande bespaaralert aan. Vereist een duidelijke annuleringsvraag. Watty mailt een eenmalige bevestigingslink naar het opgegeven e-mailadres; de alert blijft actief totdat de eigenaar van dat adres het uitschakelen bevestigt.\n\nEnglish: Use only for an explicit cancellation request. Needs email and cancellation confirmation. Sends mailbox approval; does not reveal existence or immediately disable an alert.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4556,7 +4556,7 @@
     },
     {
       "name": "analyze_energy_contract",
-      "description": "Analyseer door de gebruiker gedeelde contracttekst. Vereist expliciete toestemming; geef nooit adres/IBAN/klantnummer door. Zonder tekst volgt een veilige PDF-uploadmogelijkheid op de website. PDF wordt niet bewaard; een upload is geen toestemming voor e-mailalerts.",
+      "description": "Analyseer door de gebruiker gedeelde contracttekst. Vereist expliciete toestemming; geef nooit adres/IBAN/klantnummer door. Zonder tekst volgt een veilige PDF-uploadmogelijkheid op de website. PDF wordt niet bewaard; een upload is geen toestemming voor e-mailalerts.\n\nEnglish: Use for authorised contract text with explicit consent, or a safe website PDF-upload handoff without text. Returns fields requiring user review, not verified market offers. Never fetch document URLs.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4599,7 +4599,7 @@
     },
     {
       "name": "get_savings_alert_status",
-      "description": "Verstuur op expliciet verzoek een eenmalige statuslink naar het opgegeven e-mailadres. Alleen de mailboxhouder ziet of de alert actief is en welke drempel geldt. Geen status of beheerlink in de chat.",
+      "description": "Verstuur op expliciet verzoek een eenmalige statuslink naar het opgegeven e-mailadres. Alleen de mailboxhouder ziet of de alert actief is en welke drempel geldt. Geen status of beheerlink in de chat.\n\nEnglish: Use only when the user requests an alert-status email. Needs email and explicit send confirmation. Returns a generic acknowledgement; private status is only shown to the mailbox owner.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4624,11 +4624,32 @@
         "type": "object",
         "properties": {
           "status": {
+            "type": "string",
+            "enum": [
+              "needs_input",
+              "confirmation_pending",
+              "approval_pending",
+              "request_received",
+              "rate_limited",
+              "email_unavailable"
+            ]
+          },
+          "message": {
             "type": "string"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
+        "required": [
+          "status",
+          "message"
+        ],
         "$schema": "http://json-schema.org/draft-07/schema#",
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": false,
@@ -4642,7 +4663,7 @@
     },
     {
       "name": "update_savings_alert",
-      "description": "Vraag een aanpassing van de maandelijkse netto-bespaardrempel aan. Stuurt een e-mail op expliciet verzoek; de wijziging gaat pas in na mailboxbevestiging. Bestaande manage_savings_alert blijft ondersteund.",
+      "description": "Vraag een aanpassing van de maandelijkse netto-bespaardrempel aan. Stuurt een e-mail op expliciet verzoek; de wijziging gaat pas in na mailboxbevestiging. Bestaande manage_savings_alert blijft ondersteund.\n\nEnglish: Preferred threshold-change tool. Needs email, a monthly threshold of EUR 10-100 and explicit email confirmation. Sends mailbox approval. manage_savings_alert is the legacy alias; do not call both.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4673,11 +4694,32 @@
         "type": "object",
         "properties": {
           "status": {
+            "type": "string",
+            "enum": [
+              "needs_input",
+              "confirmation_pending",
+              "approval_pending",
+              "request_received",
+              "rate_limited",
+              "email_unavailable"
+            ]
+          },
+          "message": {
             "type": "string"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
+        "required": [
+          "status",
+          "message"
+        ],
         "$schema": "http://json-schema.org/draft-07/schema#",
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": false,
@@ -4691,7 +4733,7 @@
     },
     {
       "name": "compare_current_contract",
-      "description": "Vergelijk het eigen huidige contract met dezelfde rekenmotor als WattyEnergie. Vraag ontbrekende tarieven uit; verzin geen opzegvergoeding en trek die niet van de contractprijs af, maar van de netto besparing.",
+      "description": "Vergelijk het eigen huidige contract met dezelfde rekenmotor als WattyEnergie. Vraag ontbrekende tarieven uit; verzin geen opzegvergoeding en trek die niet van de contractprijs af, maar van de netto besparing.\n\nEnglish: Compatibility alias for calculate_energy_savings. Use for an existing-contract comparison, not a second comparison alongside that tool. Needs usage and known current rates; unknown fees stay unknown.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4866,11 +4908,472 @@
         "type": "object",
         "properties": {
           "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "needs_input"
+            ]
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "input_used": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "type": "number"
+              },
+              "gas_m3": {
+                "type": "number"
+              },
+              "meter_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "has_solar": {
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "type": "number"
+              },
+              "solar_production_kwh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "postcode_used": {
+                "type": "boolean"
+              },
+              "electricity_connection": {
+                "type": "string"
+              },
+              "electricity_connection_given": {
+                "type": "boolean"
+              },
+              "gas_meter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "electricity_kwh",
+              "gas_m3",
+              "meter_type",
+              "has_solar",
+              "solar_export_kwh",
+              "solar_production_kwh",
+              "postcode_used",
+              "electricity_connection",
+              "electricity_connection_given",
+              "gas_meter"
+            ],
+            "additionalProperties": false
+          },
+          "current_annual_cost_incl_vat": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "current_supplier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation_fee": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cancellation_fee_known": {
+            "type": "boolean"
+          },
+          "best_offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "supplier": {
+                  "type": "string"
+                },
+                "product_name": {
+                  "type": "string"
+                },
+                "contract_type": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "variable",
+                    "dynamic"
+                  ]
+                },
+                "contract_duration_months": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "green_electricity": {
+                  "type": "boolean"
+                },
+                "price_basis": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "estimate"
+                  ]
+                },
+                "tariffs": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_per_kwh_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_normal_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "electricity_offpeak_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_excl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "gas_per_m3_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fixed_supply_costs_per_month_incl_vat": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation_per_kwh_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_costs_per_kwh_from_2027_incl_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "feed_in_terms_known": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "electricity_per_kwh_excl_vat",
+                    "electricity_per_kwh_incl_vat",
+                    "electricity_normal_per_kwh_incl_vat",
+                    "electricity_offpeak_per_kwh_incl_vat",
+                    "gas_per_m3_excl_vat",
+                    "gas_per_m3_incl_vat",
+                    "fixed_supply_costs_per_month_incl_vat",
+                    "feed_in_compensation_per_kwh_incl_vat",
+                    "feed_in_costs_per_kwh_from_2027_incl_vat",
+                    "feed_in_terms_known"
+                  ],
+                  "additionalProperties": false
+                },
+                "annual_costs_incl_vat": {
+                  "type": "object",
+                  "properties": {
+                    "electricity_supply": {
+                      "type": "number"
+                    },
+                    "gas_supply": {
+                      "type": "number"
+                    },
+                    "fixed_supply_costs": {
+                      "type": "number"
+                    },
+                    "grid_costs": {
+                      "type": "number"
+                    },
+                    "energy_tax": {
+                      "type": "number"
+                    },
+                    "energy_tax_reduction": {
+                      "type": "number"
+                    },
+                    "feed_in_compensation": {
+                      "type": "number"
+                    },
+                    "feed_in_fixed_costs": {
+                      "type": "number"
+                    },
+                    "welcome_bonus": {
+                      "type": "number"
+                    },
+                    "total_year1_incl_bonus": {
+                      "type": "number"
+                    },
+                    "total_excl_bonus": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "electricity_supply",
+                    "gas_supply",
+                    "fixed_supply_costs",
+                    "grid_costs",
+                    "energy_tax",
+                    "energy_tax_reduction",
+                    "feed_in_compensation",
+                    "feed_in_fixed_costs",
+                    "welcome_bonus",
+                    "total_year1_incl_bonus",
+                    "total_excl_bonus"
+                  ],
+                  "additionalProperties": false
+                },
+                "monthly_cost_excl_bonus": {
+                  "type": "number"
+                },
+                "monthly_cost_incl_bonus": {
+                  "type": "number"
+                },
+                "signup_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_type": {
+                  "type": "string",
+                  "enum": [
+                    "affiliate",
+                    "supplier_direct",
+                    "unavailable"
+                  ]
+                },
+                "tariffs_verified_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "savings": {
+                  "type": "object",
+                  "properties": {
+                    "gross_savings_year1": {
+                      "type": "number"
+                    },
+                    "gross_savings_year1_excl_welcome_bonus": {
+                      "type": "number"
+                    },
+                    "net_savings_year1_after_cancellation_fee": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "net_savings_per_month": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "is_estimate": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "gross_savings_year1",
+                    "gross_savings_year1_excl_welcome_bonus",
+                    "net_savings_year1_after_cancellation_fee",
+                    "net_savings_per_month",
+                    "is_estimate"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "rank",
+                "supplier",
+                "product_name",
+                "contract_type",
+                "contract_duration_months",
+                "green_electricity",
+                "price_basis",
+                "tariffs",
+                "annual_costs_incl_vat",
+                "monthly_cost_excl_bonus",
+                "monthly_cost_incl_bonus",
+                "signup_url",
+                "link_type",
+                "tariffs_verified_on",
+                "savings"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_offers_compared": {
+            "type": "number"
+          },
+          "grid_costs_basis": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_timestamps": {
+            "type": "object",
+            "properties": {
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip waarop deze vergelijking is berekend."
+              },
+              "supplier_tariffs_retrieved_at": {
+                "description": "Ophaaltijd van tariefdata; geen bewijs van een broncontrole.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_date": {
+                "description": "Datum van de gebruikte marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "market_prices_fetched_at": {
+                "description": "Ophaaltijd van marktprijzen, of null als onbekend.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "calculated_at",
+              "supplier_tariffs_retrieved_at",
+              "market_prices_date",
+              "market_prices_fetched_at"
+            ],
+            "additionalProperties": false
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Bron van de berekening: wattyenergie.nl."
+              },
+              "calculated_at": {
+                "type": "string",
+                "description": "Tijdstip van de berekening, niet de controledatum van tarieven."
+              },
+              "tariffs_checked_on": {
+                "description": "Oudste bekende broncontroledatum onder de getoonde aanbiedingen; null als geen controledatum bekend is.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "description": "Nieuwste bekende broncontroledatum onder de getoonde aanbiedingen.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "offers_without_check_date": {
+                "type": "number",
+                "description": "Aantal getoonde aanbiedingen zonder vastgelegde broncontroledatum."
+              },
+              "source_statement": {
+                "type": "string",
+                "description": "Noem deze bronvermelding bij de bedragen; vermeld ook de onzekerheid over ontbrekende controles."
+              },
+              "calculation_url": {
+                "type": "string",
+                "description": "Controlelink die dezelfde invoer op de bestaande Watty-resultatenpagina opent."
+              },
+              "calculation_url_note": {
+                "type": "string",
+                "description": "Toelichting en beperkingen van de controlelink."
+              }
+            },
+            "required": [
+              "source",
+              "calculated_at",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "offers_without_check_date",
+              "source_statement",
+              "calculation_url",
+              "calculation_url_note"
+            ],
+            "additionalProperties": false
+          },
+          "affiliate_disclosure": {
+            "type": "string"
+          },
+          "personal_comparison_url": {
             "type": "string"
           }
         },
+        "required": [
+          "status",
+          "verification",
+          "personal_comparison_url"
+        ],
         "$schema": "http://json-schema.org/draft-07/schema#",
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
@@ -4884,7 +5387,7 @@
     },
     {
       "name": "calculate_switching_penalty",
-      "description": "Bereken een indicatie van de opzegvergoeding uitsluitend met actuele door gebruiker aangeleverde leverancier-referentietarieven en resterend verbruik. Vraag bij ontbrekende gegevens om de bevestigde vergoeding; onbekend is nooit nul.",
+      "description": "Bereken een indicatie van de opzegvergoeding uitsluitend met actuele door gebruiker aangeleverde leverancier-referentietarieven en resterend verbruik. Vraag bij ontbrekende gegevens om de bevestigde vergoeding; onbekend is nooit nul.\n\nEnglish: Use for a supplied confirmed fee or a cautious estimate from remaining usage and dated comparable bare supplier tariffs. Missing evidence returns needs_input, never a fabricated zero fee.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4967,7 +5470,7 @@
     },
     {
       "name": "get_energy_price_forecast",
-      "description": "Gepubliceerde dagprijzen of een reproduceerbaar CBS-maandscenario voor stroom en gas. Geen futuresfeed. Zevendaagse voorspelling expliciet niet beschikbaar; langere horizons bevatten historische toetsing en onzekerheid, geen gegarandeerde toekomstige offerte.",
+      "description": "Gepubliceerde dagprijzen of een reproduceerbaar CBS-maandscenario voor stroom en gas. Geen futuresfeed. Zevendaagse voorspelling expliciet niet beschikbaar; langere horizons bevatten historische toetsing en onzekerheid, geen gegarandeerde toekomstige offerte.\n\nEnglish: Preferred forecast entry point for electricity, gas or both. Supply fuel and horizon. Returns published daily prices or labelled CBS monthly scenarios with source, historical evaluation and uncertainty. Do not also call fuel-specific aliases for the same request.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5016,7 +5519,7 @@
     },
     {
       "name": "get_electricity_price_forecast",
-      "description": "Stroomprijsverwachting met bron, prijsbasis, model, historische fout en beperkingen. Vandaag/morgen zijn gepubliceerde prijzen als beschikbaar; langere horizons zijn CBS-consumentenscenario's, geen beursquotes.",
+      "description": "Stroomprijsverwachting met bron, prijsbasis, model, historische fout en beperkingen. Vandaag/morgen zijn gepubliceerde prijzen als beschikbaar; langere horizons zijn CBS-consumentenscenario's, geen beursquotes.\n\nEnglish: Electricity-only convenience alias of get_energy_price_forecast(fuel=electricity). Use only for a single-fuel question; do not duplicate a combined forecast call.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5057,7 +5560,7 @@
     },
     {
       "name": "get_gas_price_forecast",
-      "description": "Gasprijsverwachting met bron, prijsbasis, model en onzekerheid. Geen live TTF-futures. Onbekende dagprijzen blijven onbekend; CBS-scenario's zijn geen persoonlijke contracttarieven.",
+      "description": "Gasprijsverwachting met bron, prijsbasis, model en onzekerheid. Geen live TTF-futures. Onbekende dagprijzen blijven onbekend; CBS-scenario's zijn geen persoonlijke contracttarieven.\n\nEnglish: Gas-only convenience alias of get_energy_price_forecast(fuel=gas). Use only for a single-fuel question; do not duplicate a combined forecast call.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5098,7 +5601,7 @@
     },
     {
       "name": "get_energy_market_trends",
-      "description": "Vergelijk twee volledige CBS-jaren en geef gedateerde leverancierswijzigingen. Historische gemiddelden zijn geen voorspelling en geen live beurskoers.",
+      "description": "Vergelijk twee volledige CBS-jaren en geef gedateerde leverancierswijzigingen. Historische gemiddelden zijn geen voorspelling en geen live beurskoers.\n\nEnglish: Use for historical changes between complete CBS years and dated supplier changes. Not a forecast, current contract quote or live exchange ticker.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -5126,7 +5629,7 @@
     },
     {
       "name": "get_energy_market_summary",
-      "description": "Vat de werkelijk beschikbare Nederlandse marktdata samen: gepubliceerde stroom- en gasprijzen, historie, bronnen, tijdstempels en expliciete datagaten. Geen verzonnen nieuws of geopolitieke verklaring.",
+      "description": "Vat de werkelijk beschikbare Nederlandse marktdata samen: gepubliceerde stroom- en gasprijzen, historie, bronnen, tijdstempels en expliciete datagaten. Geen verzonnen nieuws of geopolitieke verklaring.\n\nEnglish: Use for a broad current market overview with published hours, sources, freshness and data gaps. Do not call every underlying price/forecast tool unless more detail is requested.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -5154,7 +5657,7 @@
     },
     {
       "name": "analyze_best_switching_moment",
-      "description": "Vergelijk actuele vaste, variabele en dynamische opties met het huidige contract, inclusief bekende opzegvergoeding. Geef de beste actuele deals plus monitoring; voorspel geen gegarandeerd gunstiger toekomstig overstapmoment.",
+      "description": "Vergelijk actuele vaste, variabele en dynamische opties met het huidige contract, inclusief bekende opzegvergoeding. Geef de beste actuele deals plus monitoring; voorspel geen gegarandeerd gunstiger toekomstig overstapmoment.\n\nEnglish: Use for a decision comparing contract types against the current contract. Returns best current options, known fee treatment and uncertainty, not a guaranteed cheaper future switching date.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5347,7 +5850,7 @@
     },
     {
       "name": "get_cheap_electricity_hours",
-      "description": "Vind het goedkoopste aaneengesloten gepubliceerde uurvenster voor laden of apparaten, uitsluitend toekomstige complete uren. Voor EV: geef benodigde net-kWh en kW, optioneel begin/einde. Geen schatting van ontbrekende uren.",
+      "description": "Vind het goedkoopste aaneengesloten gepubliceerde uurvenster voor laden of apparaten, uitsluitend toekomstige complete uren. Voor EV: geef benodigde net-kWh en kW, optioneel begin/einde. Geen schatting van ontbrekende uren.\n\nEnglish: Use for the cheapest future contiguous published hours. For EV charging supply both required grid kWh and charging kW. Returns a complete window and costs or an explicit missing-data result.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5415,7 +5918,7 @@
     },
     {
       "name": "compare_heating_costs",
-      "description": "Vergelijk gas en warmtepomp voor exact dezelfde nuttige warmte met door gebruiker opgegeven all-in tarieven, COP en ketelrendement. Alleen variabele energiekosten, geen onterechte investeringsclaim.",
+      "description": "Vergelijk gas en warmtepomp voor exact dezelfde nuttige warmte met door gebruiker opgegeven all-in tarieven, COP en ketelrendement. Alleen variabele energiekosten, geen onterechte investeringsclaim.\n\nEnglish: Use for gas versus heat-pump or air-conditioner variable costs at equal useful heat. Requires useful heat, user-supplied all-in electricity/gas rates and COP. Returns kWh, m3, EUR costs and assumptions, not investment profitability.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5482,7 +5985,7 @@
     },
     {
       "name": "calculate_solar_investment",
-      "description": "Bereken zonnepanelenimpact met de bestaande contractrekenmotor en een eenvoudige terugverdientijd bij de door gebruiker opgegeven investering. Geen gegarandeerd meerjarig rendement; onzeker teruglevertarief blijft herkenbaar.",
+      "description": "Bereken zonnepanelenimpact met de bestaande contractrekenmotor en een eenvoudige terugverdientijd bij de door gebruiker opgegeven investering. Geen gegarandeerd meerjarig rendement; onzeker teruglevertarief blijft herkenbaar.\n\nEnglish: Use for solar investment and simple payback with a user-supplied investment cost, annual usage, production and export. Includes the contract solar comparison; do not also call calculate_solar_impact for identical inputs.",
       "inputSchema": {
         "type": "object",
         "properties": {

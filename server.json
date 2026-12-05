@@ -3,13 +3,22 @@
   "name": "io.github.BRDEV1990/wattyenergie",
   "title": "WattyEnergie",
   "description": "Dutch energy comparison, contract analysis, market scenarios and mailbox-confirmed savings alerts.",
-  "version": "3.0.0",
-  "repository": { "url": "https://github.com/BRDEV1990/wattyenergie-mcp", "source": "github" },
+  "version": "3.0.1",
+  "repository": {
+    "url": "https://github.com/BRDEV1990/wattyenergie-mcp",
+    "source": "github"
+  },
   "websiteUrl": "https://www.wattyenergie.nl/ai-energie-assistent/",
   "icons": [
-    { "src": "https://www.wattyenergie.nl/logo.png", "mimeType": "image/png" }
+    {
+      "src": "https://www.wattyenergie.nl/logo.png",
+      "mimeType": "image/png"
+    }
   ],
   "remotes": [
-    { "type": "streamable-http", "url": "https://www.wattyenergie.nl/mcp" }
+    {
+      "type": "streamable-http",
+      "url": "https://www.wattyenergie.nl/mcp"
+    }
   ]
 }
