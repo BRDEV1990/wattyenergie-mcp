@@ -1,0 +1,42 @@
+name: Watty Growth Engine
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: watty-growth-engine
+  cancel-in-progress: false
+jobs:
+  growth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wait safely for the deployed Growth endpoint
+        id: readiness
+        shell: bash
+        run: |
+          code="$(curl --silent --show-error --max-time 20 -o /tmp/growth-status.json -w '%{http_code}' \
+            https://www.wattyenergie.nl/api/public/growth-status)"
+          if [ "$code" = "404" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Growth release not deployed yet. No job executed."
+          elif [ "$code" = "200" ] && jq -e '.version == 1 and .scheduler == "github_oidc"' /tmp/growth-status.json >/dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Growth readiness check failed (HTTP $code)."
+            exit 1
+          fi
+      - name: Run durable Amsterdam schedule with verified identity
+        if: steps.readiness.outputs.ready == 'true'
+        shell: bash
+        run: |
+          token="$(curl --fail --silent --show-error --max-time 15 \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fwww.wattyenergie.nl%2Fapi%2Falerts%2Fadmin%2Fscheduled-run" | jq -er .value)"
+          echo "::add-mask::$token"
+          curl --fail --silent --show-error --max-time 180 \
+            -X POST -H "Authorization: Bearer $token" \
+            https://www.wattyenergie.nl/api/alerts/admin/growth-run
