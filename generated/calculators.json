@@ -1,0 +1,3321 @@
+{
+  "version": "3.2.2",
+  "logical_functions": 34,
+  "tools": 39,
+  "functions": [
+    {
+      "id": "contracts",
+      "title": "Energiecontracten en filters vergelijken",
+      "tools": [
+        "compare_energy_contracts",
+        "get_cheapest_energy_deals"
+      ],
+      "executor": "server/ai/websiteComparison.ts#compareContracts",
+      "kind": "calculator",
+      "exampleQuestion": "Welke drie energiecontracten passen bij mijn verbruik?",
+      "page": "/resultaten/",
+      "sourceFiles": [
+        "client/src/components/WhatIfSliders.tsx",
+        "client/src/components/WhatIfSlidersControlled.tsx",
+        "client/src/pages/resultaten.tsx",
+        "client/src/pages/widget.tsx",
+        "client/src/components/ContractUsageStep.tsx",
+        "client/src/components/ChatProfileEditor.tsx",
+        "client/src/components/FilterPanel.tsx",
+        "client/src/components/FilterDrawer.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Energiecontractvergelijker",
+        "Welkomstbonuscalculator",
+        "Vast versus dynamisch calculator",
+        "Vast versus variabel calculator"
+      ],
+      "schemas": [
+        {
+          "name": "compare_energy_contracts",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "has_solar": {
+                "description": "Heeft het huishouden zonnepanelen?",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "feed_in_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "solar_production_kwh": {
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              },
+              "limit": {
+                "description": "Aantal aanbiedingen (standaard 5)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 25
+              }
+            },
+            "required": [
+              "gas_m3"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        },
+        {
+          "name": "get_cheapest_energy_deals",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "has_solar": {
+                "description": "Heeft het huishouden zonnepanelen?",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "feed_in_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "solar_production_kwh": {
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "gas_m3"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "current-contract",
+      "title": "Eigen contract en netto overstapvoordeel",
+      "tools": [
+        "calculate_energy_savings",
+        "compare_current_contract"
+      ],
+      "executor": "server/ai/websiteComparison.ts#calculateSavings",
+      "kind": "calculator",
+      "exampleQuestion": "Wat bespaar ik na mijn bevestigde opzegvergoeding?",
+      "page": "/resultaten/",
+      "sourceFiles": [
+        "client/src/components/RenewalOfferCompareCard.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Overstapbesparingscalculator",
+        "Jaarafrekeningcalculator"
+      ],
+      "schemas": [
+        {
+          "name": "calculate_energy_savings",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "has_solar": {
+                "description": "Heeft het huishouden zonnepanelen?",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "feed_in_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "solar_production_kwh": {
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              },
+              "current": {
+                "description": "Gegevens van het huidige contract",
+                "type": "object",
+                "properties": {
+                  "supplier": {
+                    "description": "Huidige leverancier",
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "electricity_rate": {
+                    "description": "Huidig stroomtarief in €/kWh (enkel tarief)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "electricity_normal_rate": {
+                    "description": "Huidig normaaltarief in €/kWh (dubbele meter)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "electricity_offpeak_rate": {
+                    "description": "Huidig daltarief in €/kWh (dubbele meter)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "gas_rate": {
+                    "description": "Huidig gastarief in €/m³",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "fixed_costs_per_month": {
+                    "description": "Huidige vaste leveringskosten per maand (stroom + gas samen, zonder netbeheerkosten)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "fixed_costs_per_year": {
+                    "description": "Huidige vaste leveringskosten per jaar (alternatief voor per maand)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2400
+                  },
+                  "tariffs_include_taxes": {
+                    "description": "true (standaard) = tarieven inclusief energiebelasting en btw, zoals op de jaarafrekening; false = kale leveringstarieven",
+                    "type": "boolean"
+                  },
+                  "feed_in_compensation_per_kwh": {
+                    "description": "Huidige terugleververgoeding in €/kWh",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "feed_in_compensation_above_20000_per_kwh": {
+                    "description": "Huidige terugleververgoeding boven 20.000 kWh per jaar, in EUR/kWh.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "fixed_feed_in_costs_per_year": {
+                    "description": "Huidige vaste terugleverkosten per jaar in EUR, op dezelfde belastingbasis als de opgegeven tarieven.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "contract_start_date": {
+                    "description": "Begindatum van het huidige contract, indien bekend.",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "tariff_mode": {
+                    "description": "Herkomst van de expliciet opgegeven huidige tarieven. Schat geen ontbrekende tarieven; vraag ze uit.",
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "provider",
+                      "market"
+                    ]
+                  },
+                  "contract_kind": {
+                    "description": "Soort huidig contract",
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "variable",
+                      "dynamic",
+                      "unknown"
+                    ]
+                  },
+                  "contract_end_date": {
+                    "description": "Einddatum huidig contract (JJJJ-MM-DD)",
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "cancellation_fee": {
+                    "description": "Opzegvergoeding bij overstappen in euro, als bekend",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "recoverable_welcome_bonus": {
+                    "description": "Bevestigd bedrag dat je huidige leverancier bij opzegging kan terugvorderen. Laat weg als dit onbekend is; vul alleen 0 in als bevestigd is dat niets wordt teruggevorderd.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  }
+                }
+              }
+            },
+            "required": [
+              "gas_m3"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        },
+        {
+          "name": "compare_current_contract",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "has_solar": {
+                "description": "Heeft het huishouden zonnepanelen?",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "feed_in_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "solar_production_kwh": {
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              },
+              "current": {
+                "description": "Gegevens van het huidige contract",
+                "type": "object",
+                "properties": {
+                  "supplier": {
+                    "description": "Huidige leverancier",
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "electricity_rate": {
+                    "description": "Huidig stroomtarief in €/kWh (enkel tarief)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "electricity_normal_rate": {
+                    "description": "Huidig normaaltarief in €/kWh (dubbele meter)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "electricity_offpeak_rate": {
+                    "description": "Huidig daltarief in €/kWh (dubbele meter)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "gas_rate": {
+                    "description": "Huidig gastarief in €/m³",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "fixed_costs_per_month": {
+                    "description": "Huidige vaste leveringskosten per maand (stroom + gas samen, zonder netbeheerkosten)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "fixed_costs_per_year": {
+                    "description": "Huidige vaste leveringskosten per jaar (alternatief voor per maand)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2400
+                  },
+                  "tariffs_include_taxes": {
+                    "description": "true (standaard) = tarieven inclusief energiebelasting en btw, zoals op de jaarafrekening; false = kale leveringstarieven",
+                    "type": "boolean"
+                  },
+                  "feed_in_compensation_per_kwh": {
+                    "description": "Huidige terugleververgoeding in €/kWh",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "feed_in_compensation_above_20000_per_kwh": {
+                    "description": "Huidige terugleververgoeding boven 20.000 kWh per jaar, in EUR/kWh.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "fixed_feed_in_costs_per_year": {
+                    "description": "Huidige vaste terugleverkosten per jaar in EUR, op dezelfde belastingbasis als de opgegeven tarieven.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "contract_start_date": {
+                    "description": "Begindatum van het huidige contract, indien bekend.",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "tariff_mode": {
+                    "description": "Herkomst van de expliciet opgegeven huidige tarieven. Schat geen ontbrekende tarieven; vraag ze uit.",
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "provider",
+                      "market"
+                    ]
+                  },
+                  "contract_kind": {
+                    "description": "Soort huidig contract",
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "variable",
+                      "dynamic",
+                      "unknown"
+                    ]
+                  },
+                  "contract_end_date": {
+                    "description": "Einddatum huidig contract (JJJJ-MM-DD)",
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "cancellation_fee": {
+                    "description": "Opzegvergoeding bij overstappen in euro, als bekend",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "recoverable_welcome_bonus": {
+                    "description": "Bevestigd bedrag dat je huidige leverancier bij opzegging kan terugvorderen. Laat weg als dit onbekend is; vul alleen 0 in als bevestigd is dat niets wordt teruggevorderd.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  }
+                }
+              }
+            },
+            "required": [
+              "gas_m3"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "supplier-prices",
+      "title": "Leverancierstarieven met prijsbasis",
+      "tools": [
+        "get_current_energy_prices"
+      ],
+      "executor": "server/ai/marketPrices.ts#getCurrentEnergyPrices",
+      "kind": "data",
+      "exampleQuestion": "Welke stroom- en gastarieven zijn bekend, inclusief belastingen?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "get_current_energy_prices",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "contract_type": {
+                "description": "Filter op contractvorm (standaard any)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "supplier": {
+                "description": "Filter op leverancier (deel van de naam)",
+                "type": "string",
+                "maxLength": 60
+              },
+              "limit": {
+                "description": "Maximaal aantal tarieven (standaard 30)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dynamic-prices",
+      "title": "Gepubliceerde uur- en dagprijzen",
+      "tools": [
+        "get_dynamic_energy_prices"
+      ],
+      "executor": "server/ai/marketPrices.ts#getDynamicEnergyPrices",
+      "kind": "data",
+      "exampleQuestion": "Wat zijn de gepubliceerde stroomprijzen van vandaag?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "get_dynamic_energy_prices",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contract-solar",
+      "title": "Zonnepanelenimpact per energiecontract",
+      "tools": [
+        "calculate_solar_impact"
+      ],
+      "executor": "server/ai/websiteComparison.ts#calculateSolarImpact",
+      "kind": "calculator",
+      "exampleQuestion": "Welk contract past bij mijn opwek en teruglevering?",
+      "page": "/resultaten/",
+      "sourceFiles": [],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Zonnepanelencalculator"
+      ],
+      "limitation": "Contractimpact, geen daklegplan of technische paneeldimensionering.",
+      "schemas": [
+        {
+          "name": "calculate_solar_impact",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "solar_production_kwh": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 50000,
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh (vuistregel ca. 850-900 kWh per kWp)"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering in kWh (optioneel; anders 70% van de opwek als aanname)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              },
+              "limit": {
+                "description": "Aantal contracten (standaard 3)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "gas_m3",
+              "solar_production_kwh"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comparison-link",
+      "title": "Veilige ingang naar de vergelijker",
+      "tools": [
+        "get_comparison_link"
+      ],
+      "executor": "server/ai/websiteComparison.ts#buildComparisonUrl",
+      "kind": "navigation",
+      "exampleQuestion": "Geef de link naar de Watty-vergelijker.",
+      "page": "/resultaten/",
+      "sourceFiles": [],
+      "entry": "website",
+      "status": "covered",
+      "limitation": "Geen persoonlijke gegevens of vooraf ingevulde invoer in de publieke URL.",
+      "schemas": [
+        {
+          "name": "get_comparison_link",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "has_solar": {
+                "description": "Heeft het huishouden zonnepanelen?",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "feed_in_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "solar_production_kwh": {
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              },
+              "scenario": {
+                "description": "Open met huidige tarieven of de scenario-weergave na 2027.",
+                "type": "string",
+                "enum": [
+                  "now",
+                  "post2027"
+                ]
+              }
+            },
+            "required": [
+              "gas_m3"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "supplier-changes",
+      "title": "Gedateerde leverancierswijzigingen",
+      "tools": [
+        "get_supplier_price_changes"
+      ],
+      "executor": "server/ai/answerData.ts#getSupplierPriceChangesAnswer",
+      "kind": "data",
+      "exampleQuestion": "Is er een gedateerde tariefwijziging van mijn leverancier bekend?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "get_supplier_price_changes",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "supplier": {
+                "description": "Leverancier (naam of slug, bijv. 'vattenfall' of 'Eneco'). Leeg = overzicht welke leveranciers per de eerstvolgende 1 januari duurder of goedkoper worden.",
+                "type": "string",
+                "maxLength": 60
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "price-history",
+      "title": "CBS-prijshistorie",
+      "tools": [
+        "get_energy_price_history"
+      ],
+      "executor": "server/ai/answerData.ts#getEnergyPriceHistoryAnswer",
+      "kind": "data",
+      "exampleQuestion": "Hoe ontwikkelden Nederlandse stroom- en gasprijzen zich?",
+      "page": "/marktmonitor/",
+      "sourceFiles": [],
+      "entry": "website",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "get_energy_price_history",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "energy-tax",
+      "title": "Energiebelasting per bekend jaar",
+      "tools": [
+        "get_energy_tax_rates"
+      ],
+      "executor": "server/ai/answerData.ts#getEnergyTaxAnswer",
+      "kind": "calculator",
+      "exampleQuestion": "Hoeveel energiebelasting geldt bij mijn verbruik in 2026?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "growthTitles": [
+        "Energiebelastingcalculator"
+      ],
+      "schemas": [
+        {
+          "name": "get_energy_tax_rates",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "description": "Jaar (bijv. 2026 of 2027). Leeg = alle bekende jaren.",
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "electricity_kwh": {
+                "description": "Optioneel: stroomverbruik per jaar voor een rekenvoorbeeld",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "gas_m3": {
+                "description": "Optioneel: gasverbruik per jaar voor een rekenvoorbeeld",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-battery",
+      "title": "Thuisbatterij en eenvoudige terugverdientijd",
+      "tools": [
+        "calculate_home_battery"
+      ],
+      "executor": "shared/pricing/homeBattery.ts#calculateHomeBattery",
+      "kind": "calculator",
+      "exampleQuestion": "Wat levert een batterij van 5 kWh op met mijn eigen offerteprijs?",
+      "page": "/thuisbatterij/",
+      "sourceFiles": [
+        "client/src/pages/thuisbatterij.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Thuisbatterij ROI-calculator"
+      ],
+      "schemas": [
+        {
+          "name": "calculate_home_battery",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_usage_kwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Totaal stroomverbruik per jaar in kWh, inclusief direct gebruikte zonnestroom"
+              },
+              "solar_production_kwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Opwek van de zonnepanelen per jaar in kWh"
+              },
+              "feed_in_kwh": {
+                "description": "Teruglevering per jaar in kWh (jaarnota). Leeg = aanname 30% direct eigen verbruik (Milieu Centraal).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Contractvorm (standaard vast). Bij dynamisch wordt handelen op uurprijzen niet meegerekend.",
+                "type": "string",
+                "enum": [
+                  "vast",
+                  "variabel",
+                  "dynamisch"
+                ]
+              },
+              "battery_capacity_kwh": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 100,
+                "description": "Bruikbare capaciteit van de batterij in kWh"
+              },
+              "battery_price_eur": {
+                "description": "Prijs incl. installatie uit een offerte. Leeg = geen terugverdientijd, wel de maximale prijs om binnen de levensduur terug te verdienen. Verzin geen prijs.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "electricity_price_per_kwh": {
+                "description": "Stroomtarief incl. energiebelasting en btw. Leeg = CBS-gemiddelde.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 2
+              },
+              "feed_in_compensation_per_kwh": {
+                "description": "Terugleververgoeding per kWh. Leeg = wettelijk minimum.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "feed_in_costs_per_kwh": {
+                "description": "Terugleverkosten per kWh (standaard 0)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "lifetime_years": {
+                "description": "Levensduur in jaren (standaard 10, aanname)",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30
+              }
+            },
+            "required": [
+              "electricity_usage_kwh",
+              "solar_production_kwh",
+              "battery_capacity_kwh"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-battery-advisor",
+      "title": "Thuisbatterij-keuzehulp: contract houden, overstappen of batterij",
+      "tools": [
+        "bereken_thuisbatterij_advies"
+      ],
+      "executor": "server/ai/batteryAdvisorService.ts#evaluateHomeBatteryAdvice",
+      "kind": "calculator",
+      "exampleQuestion": "Ik lever 1.800 kWh terug, wat levert meer op: overstappen of een thuisbatterij?",
+      "page": "/thuisbatterij/",
+      "sourceFiles": [
+        "client/src/pages/thuisbatterij.tsx",
+        "client/src/components/BatteryAdvisorFlow.tsx",
+        "shared/pricing/batteryAdvisor.ts"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Thuisbatterij-keuzehulp"
+      ],
+      "schemas": [
+        {
+          "name": "bereken_thuisbatterij_advies",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "solar_export_kwh": {
+                "description": "Stroom die per jaar aan het net is teruggeleverd (kWh op jaarafrekening). Onderscheid dit van totale opwek.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "solar_production_kwh": {
+                "description": "Totale jaarlijkse opwek van de zonnepanelen (kWh). Als alleen opwek bekend is, vraagt Watty ook naar teruglevering.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "net_import_kwh": {
+                "description": "Jaarlijkse netafname van stroom (kWh gekocht van het net).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "total_consumption_kwh": {
+                "description": "Totaal jaarlijks stroomverbruik inclusief direct verbruikte zonnestroom (kWh).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "direct_self_use_kwh": {
+                "description": "Direct eigen verbruik van zonnestroom per jaar (kWh), indien bekend.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "day_profile": {
+                "description": "Dagprofiel: 'daytime_home' (veel overdag thuis), 'balanced' (gemiddeld), of 'evening_heavy' (overdag weg, 's avonds veel verbruik).",
+                "type": "string",
+                "enum": [
+                  "daytime_home",
+                  "balanced",
+                  "evening_heavy"
+                ]
+              },
+              "postcode": {
+                "description": "Optionele Nederlandse postcode (geen verplichte eerste stap).",
+                "type": "string",
+                "maxLength": 10
+              },
+              "gas_m3": {
+                "description": "Optioneel jaarlijks gasverbruik (m3).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30000
+              },
+              "current_import_rate_eur": {
+                "description": "Huidig all-in stroomtarief incl. energiebelasting en btw (€/kWh).",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 3
+              },
+              "current_feed_in_compensation_eur": {
+                "description": "Huidige terugleververgoeding (€/kWh).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "current_feed_in_cost_eur": {
+                "description": "Huidige variabele terugleverkosten (€/kWh).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "current_provider": {
+                "description": "Naam van de huidige energieleverancier.",
+                "type": "string",
+                "maxLength": 80
+              },
+              "current_contract_kind": {
+                "description": "Type huidig contract (fixed, variable of dynamic).",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic"
+                ]
+              },
+              "cancellation_fee_eur": {
+                "description": "Eventuele opzegvergoeding bij overstappen (€).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              "period_start_date": {
+                "description": "Optionele startdatum (YYYY-MM-DD) om salderingswissel 2026/2027 mee te nemen.",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "period_end_date": {
+                "description": "Optionele einddatum (YYYY-MM-DD).",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "lifetime_years": {
+                "description": "Gebruiksduur in jaren (standaard 10).",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "custom_investment_eur": {
+                "description": "Optionele eigen offerteprijs incl. installatie (€).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "custom_battery_kwh": {
+                "description": "Optionele eigen batterijcapaciteit (kWh).",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 50
+              },
+              "source_context": {
+                "description": "Gebruik 'generic_top3' als de bezoeker van een voorbeeldprofiel komt; dan vraagt Watty eerst naar de eigen gegevens.",
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "generic_top3"
+                ]
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alert-create",
+      "title": "Bespaaralert aanvragen",
+      "tools": [
+        "create_savings_alert"
+      ],
+      "executor": "server/alerts/mcpAlertToolService.ts#createSavingsAlertFromMcp",
+      "kind": "mail_action",
+      "exampleQuestion": "Ik wil mij met toestemming aanmelden voor bespaarmails.",
+      "page": "/automatisch-besparen/",
+      "sourceFiles": [
+        "client/src/pages/automatisch-besparen-aanmelden.tsx",
+        "client/src/pages/premium-alert.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "create_savings_alert",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                "description": "E-mailadres waarop je de alerts wilt ontvangen."
+              },
+              "email_notifications_consent": {
+                "type": "boolean",
+                "const": true,
+                "description": "Alleen true als de gebruiker uitdrukkelijk heeft gevraagd om bespaaralerts per e-mail."
+              },
+              "electricity_kwh": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 50000,
+                "description": "Jaarlijks stroomverbruik in kWh."
+              },
+              "gas_m3": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000,
+                "description": "Jaarlijks gasverbruik in m³, 0 voor een woning zonder gas."
+              },
+              "current_electricity_rate_incl_tax": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 2,
+                "description": "Huidig stroomtarief in €/kWh, inclusief energiebelasting en btw zoals op de jaarnota."
+              },
+              "current_gas_rate_incl_tax": {
+                "description": "Huidig gastarief in €/m³, inclusief energiebelasting en btw. Verplicht als gas_m3 groter is dan 0.",
+                "type": "number",
+                "minimum": 0.2,
+                "maximum": 5
+              },
+              "current_fixed_costs_per_month": {
+                "description": "Huidige vaste leveringskosten per maand voor stroom en gas samen. Zonder dit bedrag rekent Watty voorzichtig met €0.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "current_contract_type": {
+                "description": "Huidige contractvorm, indien bekend.",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "unknown"
+                ]
+              },
+              "current_contract_end_date": {
+                "description": "Einddatum van het huidige contract, YYYY-MM-DD, indien bekend.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "current_cancellation_fee": {
+                "description": "Werkelijke opzegvergoeding in euro. Onbekend weglaten, niet als €0 invullen.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom. Zonder opgave geldt de standaard 3x25A.",
+                "type": "string",
+                "enum": [
+                  "1x10A",
+                  "3x25A",
+                  "3x35A",
+                  "3x50A",
+                  "3x63A",
+                  "3x80A"
+                ]
+              },
+              "gas_meter": {
+                "description": "Gasmeter, indien bekend. Zonder opgave geldt standaard G4/G6.",
+                "type": "string",
+                "enum": [
+                  "G6",
+                  "G10",
+                  "G16",
+                  "G25"
+                ]
+              },
+              "savings_threshold_eur_per_month": {
+                "description": "Minimale netto besparing per maand voor een e-mailalert; standaard €20.",
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 100
+              },
+              "meter_type": {
+                "description": "Enkele meter of dubbele meter; standaard enkele meter.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "contract_type": {
+                "description": "Welke contractvormen mogen worden meegenomen; standaard alle.",
+                "type": "string",
+                "enum": [
+                  "any",
+                  "fixed",
+                  "variable",
+                  "dynamic"
+                ]
+              },
+              "green_only": {
+                "description": "Alleen groene contracten; standaard false.",
+                "type": "boolean"
+              },
+              "has_solar": {
+                "description": "Heeft de gebruiker zonnepanelen; standaard false.",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijks teruggeleverde stroom in kWh.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "current_supplier": {
+                "description": "Huidige energieleverancier, indien bekend.",
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "email",
+              "email_notifications_consent",
+              "electricity_kwh",
+              "gas_m3",
+              "current_electricity_rate_incl_tax"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alert-manage",
+      "title": "Bespaardrempel via mailbox wijzigen",
+      "tools": [
+        "manage_savings_alert",
+        "update_savings_alert"
+      ],
+      "executor": "server/alerts/mcpAlertToolService.ts#manageSavingsAlertFromMcp",
+      "kind": "mail_action",
+      "exampleQuestion": "Stuur mij een bevestiging om mijn bespaardrempel te wijzigen.",
+      "page": "/automatisch-besparen/",
+      "sourceFiles": [
+        "client/src/pages/premium-alert-voorkeuren.tsx"
+      ],
+      "entry": "mailbox",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "manage_savings_alert",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                "description": "E-mailadres dat bij de bespaaralert hoort."
+              },
+              "new_savings_threshold_eur_per_month": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 100,
+                "description": "Nieuwe minimale netto besparing per maand."
+              }
+            },
+            "required": [
+              "email",
+              "new_savings_threshold_eur_per_month"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        },
+        {
+          "name": "update_savings_alert",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "savings_threshold_eur_per_month": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 100
+              },
+              "confirm_send_email": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "email",
+              "savings_threshold_eur_per_month",
+              "confirm_send_email"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alert-cancel",
+      "title": "Bespaaralert via mailbox beëindigen",
+      "tools": [
+        "cancel_savings_alert"
+      ],
+      "executor": "server/alerts/mcpAlertToolService.ts#cancelSavingsAlertFromMcp",
+      "kind": "mail_action",
+      "exampleQuestion": "Ik wil mijn bespaaralert beëindigen en bevestig dat per e-mail.",
+      "page": "/automatisch-besparen/",
+      "sourceFiles": [],
+      "entry": "mailbox",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "cancel_savings_alert",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                "description": "E-mailadres dat bij de bespaaralert hoort."
+              },
+              "confirm_cancellation": {
+                "type": "boolean",
+                "const": true,
+                "description": "Alleen true als de gebruiker duidelijk heeft gevraagd de bespaaralert uit te schakelen."
+              }
+            },
+            "required": [
+              "email",
+              "confirm_cancellation"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contract-analysis",
+      "title": "Contracttekst analyseren en veilig PDF-uploadpad",
+      "tools": [
+        "analyze_energy_contract"
+      ],
+      "executor": "server/lib/contractParser.ts#extractFieldsFromText",
+      "kind": "upload",
+      "exampleQuestion": "Welke gegevens staan in deze contracttekst die je van mij mag analyseren?",
+      "page": "/upload-contract/",
+      "sourceFiles": [
+        "client/src/components/ContractReviewStep.tsx"
+      ],
+      "entry": "website",
+      "status": "handoff",
+      "limitation": "Tekst wordt via dezelfde parser geanalyseerd. Binaire PDF/OCR blijft een expliciete website-upload; MCP haalt geen document-URL op en claimt geen ongecontroleerde bestandsanalyse.",
+      "schemas": [
+        {
+          "name": "analyze_energy_contract",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "consent": {
+                "type": "boolean",
+                "const": true,
+                "description": "Gebruiker heeft expliciet toestemming voor contractanalyse gegeven."
+              },
+              "contract_text": {
+                "description": "Door de gebruiker gedeelde contracttekst, zonder onnodige persoonsgegevens. Geen URL of base64.",
+                "type": "string",
+                "minLength": 30,
+                "maxLength": 50000
+              }
+            },
+            "required": [
+              "consent"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alert-status",
+      "title": "Privé alertstatus via mailbox",
+      "tools": [
+        "get_savings_alert_status"
+      ],
+      "executor": "server/alerts/mcpAlertToolService.ts#getSavingsAlertStatusFromMcp",
+      "kind": "mail_action",
+      "exampleQuestion": "Stuur mij op mijn verzoek een privé statuslink.",
+      "page": "/automatisch-besparen/",
+      "sourceFiles": [],
+      "entry": "mailbox",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "get_savings_alert_status",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "confirm_send_email": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "email",
+              "confirm_send_email"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contract-reminder-date",
+      "title": "Vergelijkdatum vóór contracteinde berekenen",
+      "tools": [
+        "calculate_contract_reminder_date"
+      ],
+      "executor": "shared/contractReminder.ts#calculateContractReminder",
+      "kind": "calculator",
+      "exampleQuestion": "Mijn energiecontract loopt af op 15 maart 2027. Wanneer kan ik het beste vergelijken?",
+      "page": "/energie-vergelijken/wanneer-overstappen/",
+      "sourceFiles": [
+        "shared/contractReminder.ts",
+        "server/alerts/mcpContractReminderService.ts",
+        "client/src/pages/wanneer-overstappen.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "calculate_contract_reminder_date",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "contract_end_date": {
+                "description": "Einddatum van het huidige vaste energiecontract in YYYY-MM-DD (optioneel bij variabel/onbekend contract).",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "lead_weeks": {
+                "description": "Aantal weken vóór de einddatum om te herinneren; standaard 8 weken.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 26
+              },
+              "custom_reminder_date": {
+                "description": "Zelfgekozen toekomstige herinneringsdatum in YYYY-MM-DD.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "contract-reminder-manage",
+      "title": "Persoonlijke contractherinnering via mailbox instellen, wijzigen of annuleren",
+      "tools": [
+        "manage_contract_reminder"
+      ],
+      "executor": "server/alerts/mcpContractReminderService.ts#manageContractReminderFromMcp",
+      "kind": "mail_action",
+      "exampleQuestion": "Mijn energiecontract loopt af op 15 maart 2027. Kun je me acht weken van tevoren mailen?",
+      "page": "/energie-vergelijken/wanneer-overstappen/",
+      "sourceFiles": [
+        "server/alerts/contractReminderService.ts",
+        "server/alerts/mcpContractReminderService.ts",
+        "client/src/components/ContractReminderCard.tsx",
+        "client/src/pages/contract-herinnering-beheren.tsx"
+      ],
+      "entry": "mailbox",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "manage_contract_reminder",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "update",
+                  "cancel"
+                ],
+                "description": "create om een herinnering aan te vragen, update om een beheerlink voor wijzigen te sturen, cancel om een annuleringslink te sturen."
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                "description": "E-mailadres waarop de herinnering of beheerlink wordt ontvangen."
+              },
+              "email_notifications_consent": {
+                "description": "Verplicht true bij action='create' als de gebruiker expliciet om een herinneringsmail vraagt.",
+                "type": "boolean"
+              },
+              "contract_end_date": {
+                "description": "Bevestigde einddatum van het contract (YYYY-MM-DD). Optioneel bij een eigen toekomstige herinneringsdatum.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "timing_choice": {
+                "description": "Kies 8_weeks (standaard), 4_weeks of custom.",
+                "type": "string",
+                "enum": [
+                  "8_weeks",
+                  "4_weeks",
+                  "custom"
+                ]
+              },
+              "lead_weeks": {
+                "description": "Aantal weken vóór de einddatum (standaard 8).",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 26
+              },
+              "custom_reminder_date": {
+                "description": "Eigen toekomstige herinneringsdatum (YYYY-MM-DD) bij timing_choice='custom'.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "current_supplier": {
+                "description": "Huidige energieleverancier, optioneel.",
+                "type": "string",
+                "maxLength": 100
+              },
+              "electricity_kwh": {
+                "description": "Optioneel jaarlijks stroomverbruik in kWh voor een persoonlijkere vergelijking.",
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 50000
+              },
+              "gas_m3": {
+                "description": "Optioneel jaarlijks gasverbruik in m³.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "has_solar": {
+                "description": "Optioneel: heeft het huishouden zonnepanelen?",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Optioneel: jaarlijks teruggeleverde stroom in kWh.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50000
+              }
+            },
+            "required": [
+              "action",
+              "email"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "switching-penalty",
+      "title": "Bevestigde of onderbouwde opzegvergoeding",
+      "tools": [
+        "calculate_switching_penalty"
+      ],
+      "executor": "server/ai/personalAdvisor.ts#calculateSwitchingPenalty",
+      "kind": "calculator",
+      "exampleQuestion": "Wat is de opzegvergoeding met mijn bevestigde leveranciersgegevens?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "growthTitles": [
+        "Opzegvergoedingcalculator"
+      ],
+      "schemas": [
+        {
+          "name": "calculate_switching_penalty",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "confirmed_fee_eur": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "contract_start_date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "contract_end_date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "remaining_electricity_kwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "remaining_gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "current_electricity_delivery_excl_tax": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "reference_electricity_delivery_excl_tax": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "current_gas_delivery_excl_tax": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "reference_gas_delivery_excl_tax": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "reference_source_url": {
+                "type": "string",
+                "pattern": "^https:\\/\\/"
+              },
+              "reference_verified_date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "price-forecast",
+      "title": "Prijsverwachtingen en onzekerheid",
+      "tools": [
+        "get_energy_price_forecast",
+        "get_electricity_price_forecast",
+        "get_gas_price_forecast"
+      ],
+      "executor": "server/ai/marketIntelligence.ts#getEnergyForecast",
+      "kind": "data",
+      "exampleQuestion": "Welke stroomprijsverwachting is beschikbaar en hoe onzeker is die?",
+      "page": "/energieprijzen-verwachting/",
+      "sourceFiles": [],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Energieprijs-scenario-calculator"
+      ],
+      "schemas": [
+        {
+          "name": "get_energy_price_forecast",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "fuel": {
+                "type": "string",
+                "enum": [
+                  "electricity",
+                  "gas",
+                  "both"
+                ]
+              },
+              "horizon": {
+                "default": "30d",
+                "type": "string",
+                "enum": [
+                  "today",
+                  "tomorrow",
+                  "7d",
+                  "30d",
+                  "3m",
+                  "12m"
+                ]
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        },
+        {
+          "name": "get_electricity_price_forecast",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "horizon": {
+                "default": "30d",
+                "type": "string",
+                "enum": [
+                  "today",
+                  "tomorrow",
+                  "7d",
+                  "30d",
+                  "3m",
+                  "12m"
+                ]
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        },
+        {
+          "name": "get_gas_price_forecast",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "horizon": {
+                "default": "30d",
+                "type": "string",
+                "enum": [
+                  "today",
+                  "tomorrow",
+                  "7d",
+                  "30d",
+                  "3m",
+                  "12m"
+                ]
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "market-trends",
+      "title": "Historische markttrends",
+      "tools": [
+        "get_energy_market_trends"
+      ],
+      "executor": "server/ai/marketIntelligence.ts#getMarketTrends",
+      "kind": "data",
+      "exampleQuestion": "Wat veranderde tussen de twee laatste volledige CBS-jaren?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "get_energy_market_trends",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "market-summary",
+      "title": "Beschikbare marktinformatie en datagaten",
+      "tools": [
+        "get_energy_market_summary"
+      ],
+      "executor": "server/ai/marketIntelligence.ts#getMarketIntelligence",
+      "kind": "data",
+      "exampleQuestion": "Geef een marktupdate met de echte bronnen en ontbrekende gegevens.",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "get_energy_market_summary",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "switching-moment",
+      "title": "Actuele overstapafweging zonder toekomstgarantie",
+      "tools": [
+        "analyze_best_switching_moment"
+      ],
+      "executor": "server/ai/personalAdvisor.ts#analyzeSwitchingMoment",
+      "kind": "calculator",
+      "exampleQuestion": "Welke actuele contractvormen passen bij mijn huidige contract?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "analyze_best_switching_moment",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "has_solar": {
+                "description": "Heeft het huishouden zonnepanelen?",
+                "type": "boolean"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "feed_in_kwh": {
+                "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "solar_production_kwh": {
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              },
+              "current": {
+                "description": "Gegevens van het huidige contract",
+                "type": "object",
+                "properties": {
+                  "supplier": {
+                    "description": "Huidige leverancier",
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "electricity_rate": {
+                    "description": "Huidig stroomtarief in €/kWh (enkel tarief)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "electricity_normal_rate": {
+                    "description": "Huidig normaaltarief in €/kWh (dubbele meter)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "electricity_offpeak_rate": {
+                    "description": "Huidig daltarief in €/kWh (dubbele meter)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "gas_rate": {
+                    "description": "Huidig gastarief in €/m³",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "fixed_costs_per_month": {
+                    "description": "Huidige vaste leveringskosten per maand (stroom + gas samen, zonder netbeheerkosten)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "fixed_costs_per_year": {
+                    "description": "Huidige vaste leveringskosten per jaar (alternatief voor per maand)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2400
+                  },
+                  "tariffs_include_taxes": {
+                    "description": "true (standaard) = tarieven inclusief energiebelasting en btw, zoals op de jaarafrekening; false = kale leveringstarieven",
+                    "type": "boolean"
+                  },
+                  "feed_in_compensation_per_kwh": {
+                    "description": "Huidige terugleververgoeding in €/kWh",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "feed_in_compensation_above_20000_per_kwh": {
+                    "description": "Huidige terugleververgoeding boven 20.000 kWh per jaar, in EUR/kWh.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "fixed_feed_in_costs_per_year": {
+                    "description": "Huidige vaste terugleverkosten per jaar in EUR, op dezelfde belastingbasis als de opgegeven tarieven.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "contract_start_date": {
+                    "description": "Begindatum van het huidige contract, indien bekend.",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "tariff_mode": {
+                    "description": "Herkomst van de expliciet opgegeven huidige tarieven. Schat geen ontbrekende tarieven; vraag ze uit.",
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "provider",
+                      "market"
+                    ]
+                  },
+                  "contract_kind": {
+                    "description": "Soort huidig contract",
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "variable",
+                      "dynamic",
+                      "unknown"
+                    ]
+                  },
+                  "contract_end_date": {
+                    "description": "Einddatum huidig contract (JJJJ-MM-DD)",
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "cancellation_fee": {
+                    "description": "Opzegvergoeding bij overstappen in euro, als bekend",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "recoverable_welcome_bonus": {
+                    "description": "Bevestigd bedrag dat je huidige leverancier bij opzegging kan terugvorderen. Laat weg als dit onbekend is; vul alleen 0 in als bevestigd is dat niets wordt teruggevorderd.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000
+                  }
+                }
+              }
+            },
+            "required": [
+              "gas_m3"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cheap-hours",
+      "title": "Goedkoopste complete toekomstige laaduren",
+      "tools": [
+        "get_cheap_electricity_hours"
+      ],
+      "executor": "server/ai/marketIntelligence.ts#getCheapElectricityHours",
+      "kind": "calculator",
+      "exampleQuestion": "Wanneer kan ik vannacht 10 net-kWh het goedkoopst laden?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "growthTitles": [
+        "Dynamische laadmomentcalculator"
+      ],
+      "schemas": [
+        {
+          "name": "get_cheap_electricity_hours",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "default": "today",
+                "type": "string",
+                "enum": [
+                  "today",
+                  "tomorrow"
+                ]
+              },
+              "required_kwh": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 200
+              },
+              "charging_power_kw": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 22
+              },
+              "consecutive_hours": {
+                "default": 3,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "not_before": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "before": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "supplier_markup_incl_vat": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heating",
+      "title": "Variabele kosten van dezelfde nuttige warmte",
+      "tools": [
+        "compare_heating_costs"
+      ],
+      "executor": "server/ai/personalAdvisor.ts#compareHeatingCosts",
+      "kind": "calculator",
+      "exampleQuestion": "Wat kost dezelfde nuttige warmte met gas en een warmtepomp?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "compare_heating_costs",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "useful_heat_kwh": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "electricity_all_in_per_kwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "gas_all_in_per_m3": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 10
+              },
+              "heat_pump_cop": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "boiler_efficiency": {
+                "default": 0.9,
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 1
+              },
+              "gas_energy_kwh_per_m3": {
+                "default": 9.77,
+                "type": "number",
+                "minimum": 8,
+                "maximum": 12
+              }
+            },
+            "required": [
+              "useful_heat_kwh",
+              "electricity_all_in_per_kwh",
+              "gas_all_in_per_m3",
+              "heat_pump_cop"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "solar-investment",
+      "title": "Zonnepanelenimpact met eigen investering",
+      "tools": [
+        "calculate_solar_investment"
+      ],
+      "executor": "server/ai/personalAdvisor.ts#calculateSolarInvestment",
+      "kind": "calculator",
+      "exampleQuestion": "Wat is de eenvoudige terugverdientijd met mijn eigen zonnepanelenofferte?",
+      "page": "/ai-energie-assistent/",
+      "sourceFiles": [],
+      "entry": "api_mcp",
+      "status": "covered",
+      "schemas": [
+        {
+          "name": "calculate_solar_investment",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "electricity_kwh": {
+                "description": "Jaarlijks stroomverbruik in kWh (totaal). Gemiddeld huishouden ca. 2.700 kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_normal_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik normaaltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "electricity_offpeak_kwh": {
+                "description": "Alleen bij dubbele meter: verbruik daltarief in kWh",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gas_m3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000,
+                "description": "Jaarlijks gasverbruik in m³ (0 voor een woning zonder gas). Gemiddeld ca. 1.150 m³."
+              },
+              "meter_type": {
+                "description": "Enkele meter (single) of dubbele meter dag/nacht (double). Standaard single.",
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "postcode": {
+                "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
+                "type": "string",
+                "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
+              },
+              "electricity_connection": {
+                "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "gas_meter": {
+                "description": "Gasmeter: G4, G6, G10, G16 of G25. Optioneel; standaard G4/G6.",
+                "type": "string",
+                "maxLength": 5
+              },
+              "solar_production_kwh": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 50000,
+                "description": "Jaarlijkse opwek van de zonnepanelen in kWh (vuistregel ca. 850-900 kWh per kWp)"
+              },
+              "solar_export_kwh": {
+                "description": "Jaarlijkse teruglevering in kWh (optioneel; anders 70% van de opwek als aanname)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "contract_type": {
+                "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable",
+                  "dynamic",
+                  "any"
+                ]
+              },
+              "contract_years": {
+                "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "green_only": {
+                "description": "Alleen groene stroom",
+                "type": "boolean"
+              },
+              "limit": {
+                "description": "Aantal contracten (standaard 3)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "investment_eur": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100000
+              },
+              "lifetime_years": {
+                "default": 25,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              }
+            },
+            "required": [
+              "gas_m3",
+              "solar_production_kwh",
+              "investment_eur"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "title": "Zakelijk advies en goedgekeurde verwijzingen",
+      "tools": [
+        "get_business_energy_guidance"
+      ],
+      "executor": "server/ai/businessGuidance.ts#getBusinessEnergyGuidance",
+      "kind": "guidance",
+      "exampleQuestion": "Waar moet ik als horecaondernemer op letten bij zakelijke energie?",
+      "page": "/zakelijke-energie/",
+      "sourceFiles": [
+        "client/src/components/business/BusinessChooser.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "limitation": "Geen zakelijke tarief- of offertevergelijker en geen prijsranglijst.",
+      "schemas": [
+        {
+          "name": "get_business_energy_guidance",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "default": "general",
+                "type": "string",
+                "enum": [
+                  "general",
+                  "zzp",
+                  "horeca",
+                  "kantoor",
+                  "retail",
+                  "startup",
+                  "essent",
+                  "eneco",
+                  "vattenfall-mkb",
+                  "vattenfall-grootzakelijk"
+                ]
+              },
+              "connection_category": {
+                "default": "unknown",
+                "description": "Alleen een door de gebruiker bevestigde aansluitcategorie; nooit afleiden uit kWh, branche of bedrijfsgrootte.",
+                "type": "string",
+                "enum": [
+                  "unknown",
+                  "small",
+                  "large"
+                ]
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unit-price-difference",
+      "title": "Vergelijkbaar gas- of stroomtarief doorrekenen",
+      "tools": [
+        "calculate_unit_price_difference"
+      ],
+      "executor": "shared/pricing/priceDifference.ts#calculatePriceDifference",
+      "kind": "calculator",
+      "exampleQuestion": "Wat betekent 10 cent verschil per m³ bij 1200 m³ per jaar?",
+      "page": "/energieprijzen/gasprijs-nederland/#berekening",
+      "sourceFiles": [
+        "client/src/components/prices/price-landing.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [],
+      "schemas": [
+        {
+          "name": "calculate_unit_price_difference",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "fuel": {
+                "type": "string",
+                "enum": [
+                  "gas",
+                  "electricity"
+                ]
+              },
+              "annualUsage": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "tariffA": {
+                "type": "number",
+                "minimum": -5,
+                "maximum": 100
+              },
+              "tariffB": {
+                "type": "number",
+                "minimum": -5,
+                "maximum": 100
+              },
+              "comparableBasis": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "fuel",
+              "annualUsage",
+              "tariffA",
+              "tariffB",
+              "comparableBasis"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "net-switching-example",
+      "title": "Netto overstapscenario met bevestigde correcties",
+      "tools": [
+        "calculate_net_switching_advantage"
+      ],
+      "executor": "shared/pricing/switchingAdvantage.ts#calculateNetSwitchingAdvantage",
+      "kind": "calculator",
+      "exampleQuestion": "Wat blijft over van 300 euro voordeel na 180 euro vergoeding en 150 euro vervallende bonus?",
+      "page": "/inzichten/de-toekomst-van-vergelijken/#rekenvoorbeeld",
+      "sourceFiles": [
+        "shared/visionArticle.ts",
+        "client/src/pages/inzichten/de-toekomst-van-vergelijken.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [],
+      "schemas": [
+        {
+          "name": "calculate_net_switching_advantage",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "grossAdvantageEur": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000,
+                "description": "Voordeel over dezelfde periode in EUR, vóór opzegvergoeding én vervallende bonus."
+              },
+              "cancellationFeeEur": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000,
+                "description": "Bevestigde opzegvergoeding in EUR; onbekend is niet 0."
+              },
+              "forfeitedBonusEur": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000,
+                "description": "Bevestigde daadwerkelijk vervallende bonus; geen oude al ontvangen bonus."
+              },
+              "periodMonths": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 120,
+                "description": "Aantal maanden waarop alle bedragen betrekking hebben."
+              },
+              "grossExcludesAdjustments": {
+                "type": "boolean",
+                "const": true,
+                "description": "Bevestiging dat beide correcties nog niet in het startbedrag zitten."
+              }
+            },
+            "required": [
+              "grossAdvantageEur",
+              "cancellationFeeEur",
+              "forfeitedBonusEur",
+              "periodMonths",
+              "grossExcludesAdjustments"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev-charging",
+      "title": "EV-laadkosten thuis en publiek",
+      "tools": [
+        "calculate_ev_charging"
+      ],
+      "executor": "shared/pricing/evCharging.ts#calculateEvCharging",
+      "kind": "calculator",
+      "exampleQuestion": "Wat kost 100 km thuis en publiek laden met mijn tarieven?",
+      "page": "/laadpaal/#laadkosten-calculator",
+      "sourceFiles": [
+        "client/src/components/ev/EvChargingCalculator.tsx",
+        "client/src/lib/evCharging.ts"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Elektrische auto laadkostencalculator",
+        "Thuisladen versus openbaar laden"
+      ],
+      "schemas": [
+        {
+          "name": "calculate_ev_charging",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "annualKm": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000,
+                "description": "Kilometers per jaar."
+              },
+              "homePercent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage van de kilometers thuis geladen."
+              },
+              "consumptionKwhPer100Km": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100,
+                "description": "kWh uit de accu per 100 km, vóór laadverlies."
+              },
+              "efficiencyPercent": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "AC-laadrendement in procenten. Laadverlies wordt één keer toegepast."
+              },
+              "homePrice": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000,
+                "description": "Thuisprijs in EUR/kWh inclusief btw en energiebelasting."
+              },
+              "publicPrice": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000,
+                "description": "Publieke laadprijs in EUR/kWh inclusief btw."
+              },
+              "investment": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000,
+                "description": "Eenmalige investering in EUR, inclusief installatie en btw. Vraag uit; verzin geen aanschafprijs."
+              },
+              "annualExtraCosts": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000,
+                "description": "Jaarlijkse extra laadpuntkosten in EUR inclusief btw. Vul alleen 0 in als die niet gelden."
+              }
+            },
+            "required": [
+              "annualKm",
+              "homePercent",
+              "consumptionKwhPer100Km",
+              "efficiencyPercent",
+              "homePrice",
+              "publicPrice",
+              "investment",
+              "annualExtraCosts"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overnight-charging",
+      "title": "Nachtelijke AC-laadduur",
+      "tools": [
+        "calculate_overnight_charging"
+      ],
+      "executor": "shared/pricing/evCharging.ts#calculateOvernightCharging",
+      "kind": "calculator",
+      "exampleQuestion": "Kan ik mijn dagverbruik in acht uur bijladen?",
+      "page": "/laadpaal/#overnacht-laden",
+      "sourceFiles": [
+        "client/src/components/ev/EvChargingCalculator.tsx",
+        "client/src/lib/evCharging.ts"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [],
+      "schemas": [
+        {
+          "name": "calculate_overnight_charging",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "dailyKm": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000,
+                "description": "Dagkilometers die moeten worden bijgeladen."
+              },
+              "hours": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 168,
+                "description": "Beschikbare laaduren."
+              },
+              "consumptionKwhPer100Km": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100,
+                "description": "kWh uit de accu per 100 km, vóór laadverlies."
+              },
+              "efficiencyPercent": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "AC-laadrendement in procenten. Laadverlies wordt één keer toegepast."
+              },
+              "carMaxKw": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000,
+                "description": "Bevestigd maximaal AC-vermogen van de auto in kW. Geen DC-snellaadvermogen."
+              }
+            },
+            "required": [
+              "dailyKm",
+              "hours",
+              "consumptionKwhPer100Km",
+              "efficiencyPercent"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev-comparison",
+      "title": "Thuislaadverbruik zonder dubbeltelling overnemen",
+      "tools": [
+        "prepare_ev_energy_comparison"
+      ],
+      "executor": "shared/pricing/evComparison.ts#buildEvComparisonInput",
+      "kind": "calculator",
+      "exampleQuestion": "Neem 1800 kWh thuisladen mee, zonder mijn auto dubbel te tellen.",
+      "page": "/laadpaal/#hoe-watty-berekent",
+      "sourceFiles": [
+        "client/src/components/ev/EvChargingCalculator.tsx",
+        "client/src/lib/evCharging.ts"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [],
+      "schemas": [
+        {
+          "name": "prepare_ev_energy_comparison",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "householdKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000,
+                "description": "Huidig huishoudelijk jaarverbruik in kWh."
+              },
+              "includesCar": {
+                "type": "boolean",
+                "description": "Zit thuisladen al in het opgegeven huishoudelijke jaarverbruik? Verplicht uitvragen om dubbeltelling te voorkomen."
+              },
+              "homeKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000,
+                "description": "Net-kWh thuisladen per jaar, uit calculate_ev_charging.homeKwh."
+              },
+              "existing": {
+                "description": "Bestaande vergelijkinvoer indien bekend; gas, zonnepanelen en aansluitwaarden blijven bewaard.",
+                "type": "object",
+                "properties": {
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "houseNumber": {
+                    "type": "string"
+                  },
+                  "addition": {
+                    "type": "string"
+                  },
+                  "currentSupplier": {
+                    "type": "string"
+                  },
+                  "meterType": {
+                    "type": "string",
+                    "enum": [
+                      "single",
+                      "double"
+                    ]
+                  },
+                  "elecSingleKwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200000
+                  },
+                  "elecNormalKwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200000
+                  },
+                  "elecOffpeakKwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200000
+                  },
+                  "gasM3": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50000
+                  },
+                  "elecConnection": {
+                    "type": "string",
+                    "enum": [
+                      "1x10A",
+                      "3x25A",
+                      "3x35A",
+                      "3x50A",
+                      "3x63A",
+                      "3x80A"
+                    ]
+                  },
+                  "gasMeter": {
+                    "type": "string",
+                    "enum": [
+                      "G6",
+                      "G10",
+                      "G16",
+                      "G25"
+                    ]
+                  },
+                  "hasSolar": {
+                    "type": "boolean"
+                  },
+                  "solarExportKwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50000
+                  },
+                  "solarProductionKwh": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50000
+                  },
+                  "selfConsumptionPct": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "currentContract": {
+                    "type": "object",
+                    "properties": {
+                      "elecSingle": {
+                        "type": "number"
+                      },
+                      "elecNormal": {
+                        "type": "number"
+                      },
+                      "elecOffpeak": {
+                        "type": "number"
+                      },
+                      "gas": {
+                        "type": "number"
+                      },
+                      "fixedPerYear": {
+                        "type": "number"
+                      },
+                      "fixedReturnPerYear": {
+                        "type": "number"
+                      },
+                      "returnFee0to20k": {
+                        "type": "number"
+                      },
+                      "returnFee20kPlus": {
+                        "type": "number"
+                      },
+                      "endDate": {
+                        "type": "string"
+                      },
+                      "cancellationFee": {
+                        "type": "number"
+                      },
+                      "providerName": {
+                        "type": "string"
+                      },
+                      "contractStartYear": {
+                        "type": "number"
+                      },
+                      "tariffMode": {
+                        "type": "string",
+                        "enum": [
+                          "exact",
+                          "provider",
+                          "market"
+                        ]
+                      },
+                      "sources": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "provider_estimate",
+                            "market_estimate"
+                          ]
+                        }
+                      },
+                      "contractStartDate": {
+                        "type": "string"
+                      },
+                      "contractEndDate": {
+                        "type": "string"
+                      },
+                      "bonusYear1Amount": {
+                        "type": "number"
+                      },
+                      "bonusValidityMonths": {
+                        "type": "number"
+                      },
+                      "isAllInTariff": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "meterType",
+                  "hasSolar"
+                ]
+              }
+            },
+            "required": [
+              "householdKwh",
+              "includesCar",
+              "homeKwh"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "net-metering",
+      "title": "Saldering en extra eigen verbruik",
+      "tools": [
+        "calculate_net_metering"
+      ],
+      "executor": "shared/pricing/salderingCalculator.ts#calculateSaldering",
+      "kind": "calculator",
+      "exampleQuestion": "Wat verandert er in 2027 bij mijn eigen terugleverkosten en vergoeding?",
+      "page": "/saldering-calculator/",
+      "sourceFiles": [
+        "client/src/pages/saldering-calculator.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [
+        "Einde salderingsregeling calculator",
+        "Terugleverkostencalculator",
+        "Zelfconsumptiecalculator"
+      ],
+      "schemas": [
+        {
+          "name": "calculate_net_metering",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "verbruikKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000,
+                "description": "Totaal stroomverbruik per jaar, inclusief direct gebruikte zonnestroom."
+              },
+              "opwekKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000,
+                "description": "Jaarlijkse opwek van zonnepanelen in kWh."
+              },
+              "terugleveringKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000,
+                "description": "Jaarlijkse teruglevering aan het net in kWh."
+              },
+              "stroomtarief": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10,
+                "description": "2026-stroomtarief in EUR/kWh inclusief energiebelasting en btw."
+              },
+              "terugleververgoeding": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10,
+                "description": "Door gebruiker opgegeven terugleververgoeding in EUR/kWh. Onbekend is niet nul."
+              },
+              "terugleverkostenPerKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10,
+                "description": "Terugleverkosten in EUR per teruggeleverde kWh, inclusief btw."
+              },
+              "terugleverkostenPerJaar": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000,
+                "description": "Vaste terugleverkosten in EUR per jaar, inclusief btw."
+              },
+              "extraEigenVerbruikKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000,
+                "description": "Extra eigen verbruik per jaar, bijvoorbeeld verschoven met een batterij."
+              }
+            },
+            "required": [
+              "verbruikKwh",
+              "opwekKwh",
+              "terugleveringKwh",
+              "stroomtarief",
+              "terugleververgoeding",
+              "terugleverkostenPerKwh",
+              "terugleverkostenPerJaar"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev-cable",
+      "title": "EV-laadkabel kiezen",
+      "tools": [
+        "get_ev_cable_guidance"
+      ],
+      "executor": "shared/evCableGuide.ts#getCableAdvice",
+      "kind": "guidance",
+      "exampleQuestion": "Welke AC-laadkabel past bij mijn auto en laadpunt?",
+      "page": "/elektrisch-rijden/welke-laadkabel-heb-ik-nodig/",
+      "sourceFiles": [
+        "client/src/pages/ev-charging-cable-guide.tsx"
+      ],
+      "entry": "website",
+      "status": "covered",
+      "growthTitles": [],
+      "schemas": [
+        {
+          "name": "get_ev_cable_guidance",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "point": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "socket",
+                  "unknown"
+                ]
+              },
+              "connector": {
+                "type": "string",
+                "enum": [
+                  "type2",
+                  "type1",
+                  "unknown"
+                ]
+              },
+              "power": {
+                "type": "string",
+                "enum": [
+                  "11",
+                  "22",
+                  "3.7",
+                  "7.4",
+                  "unknown"
+                ]
+              },
+              "publicCharging": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "point",
+              "connector",
+              "power"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "ebike",
+      "title": "E-bike-laadcalculator",
+      "status": "not_present",
+      "reason": "Geen publieke route, UI of uitvoerder gevonden. Niet als werkende calculator geteld of verzonnen.",
+      "reference": "500 Wh / 90% = 0,5556 kWh; × EUR 0,30 × 3 × 52 = EUR 26 per jaar bij volledig laden."
+    },
+    {
+      "id": "business-quotes",
+      "title": "Zakelijke offertes vergelijken",
+      "status": "not_present",
+      "reason": "Bewust geen offertevergelijker. Zakelijk advies verwijst naar goedgekeurde leveranciers; particuliere tarieven zijn geen zakelijke offerte."
+    },
+    {
+      "id": "legacy-solar",
+      "title": "Oude vier-scenario-planner",
+      "status": "consolidated",
+      "reason": "De oude ingang verwijst naar de huidige salderingscalculator. Het model met vaste verzonnen terugleverkosten is niet als officiële calculator ontsloten."
+    },
+    {
+      "id": "admin-calculators",
+      "title": "Beheercalculators en geplande registraties",
+      "status": "internal_or_planned",
+      "reason": "Een naam in het Growth-register of een rekenhulpmiddel voor de beheerder maakt het nog geen publieke gebruikersfunctie. Beheerautorisatie blijft vereist."
+    },
+    {
+      "id": "my-watty-profile-form",
+      "title": "Mijn Watty-profielvelden",
+      "status": "account_private",
+      "reason": "Dit zijn optionele velden voor een ingelogd privéprofiel en expliciete vergelijkings-prefill, geen openbare calculator of losstaande MCP-functie.",
+      "sourceFiles": [
+        "client/src/pages/mijn-watty.tsx",
+        "client/src/components/MyWattyPrefillCard.tsx"
+      ]
+    }
+  ]
+}
