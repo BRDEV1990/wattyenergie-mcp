@@ -3,7 +3,7 @@
   "name": "io.github.BRDEV1990/wattyenergie",
   "title": "Energievergelijker Nederland: stroom en gas vergelijken (WattyEnergie)",
   "description": "Stroom, gas, zonnepanelen (salderen 2027) & dynamisch vergelijken; Dutch energy comparison.",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "repository": {
     "url": "https://github.com/BRDEV1990/wattyenergie-mcp",
     "source": "github"
@@ -19,10 +19,6 @@
     {
       "type": "streamable-http",
       "url": "https://www.wattyenergie.nl/mcp/core"
-    },
-    {
-      "type": "streamable-http",
-      "url": "https://www.wattyenergie.nl/mcp"
     }
   ]
 }
