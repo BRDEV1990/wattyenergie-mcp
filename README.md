@@ -4,21 +4,23 @@ Public integration material only, at https://github.com/BRDEV1990/wattyenergie-m
 
 ## Release status
 
-On 5 December 2026 the public endpoint was independently verified as version 3.0.0 with 28 tools. Version 3.0.0 is active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BRDEV1990%2Fwattyenergie/versions/3.0.0), published at 06:37 UTC. The previous 2.0.0 release remains in the Registry history. `registry/live-server.json` and `registry/live-tools.json` are snapshots verified against production health and the remote `tools/list`. Glama now independently lists all 28 tools (B, 3.4/5 when checked). Registry publication is not ChatGPT Directory approval or acceptance by other directories.
+Current live check on 13 December 2026: the production full server is version 3.2.1 with 39 tools. The Official MCP Registry still marks 3.0.0 as active/latest; no update has been submitted. The current read-only core route is `/mcp/core` with seven tools. See `docs/mcp-discovery-audit-2026-12-13.md` for current live evidence, client guidance and prepared directory copy.
 
-**Prepared update, not yet live:** `server.json` and `generated/tools.json` describe 3.0.1 with bilingual selection guidance, explicit alias boundaries and stronger schemas for existing-contract and email aliases. Until the website is republished, use `registry/live-tools.json` for the verified 3.0.0 definitions. Never publish a Registry version ahead of its matching live endpoint. Plugin ZIP, hosted MCP, REST schema and the separate five-tool stdio package have independent version numbers.
+Historical: on 5 December 2026 the public endpoint was independently verified as version 3.0.0 with 28 tools. Version 3.0.0 is active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BRDEV1990%2Fwattyenergie/versions/3.0.0), published at 06:37 UTC. The previous 2.0.0 release remains in the Registry history. `registry/live-server.json` and `registry/live-tools.json` are historical snapshots verified against production health and the remote `tools/list`. Glama's 28-tool count was the 5 December check. Registry publication is not ChatGPT Directory approval or acceptance by other directories.
+
+**Prepared update, not yet published by this change:** `server.json` and `generated/tools.json` describe the source candidate. `generated/calculators.json` joins every actual tool schema to its logical public feature and shared executor; `generated/calculators.md` contains Dutch example questions and explicit exceptions. The ordinary build checks coverage offline and executes only pure read calculators, never email actions or production comparisons. Use a fresh initialize/tools/list against production to establish what is live; historical `registry/live-*.json` files are not a current health check. Never publish a Registry version ahead of its matching live endpoint. Plugin ZIP, hosted MCP, REST schema and the legacy stdio package have independent release processes.
 
 - Endpoint: https://www.wattyenergie.nl/mcp
 - Protocol: Streamable HTTP, remote-only, stateless, no npm install.
 - Website: https://www.wattyenergie.nl/
-- API schema: https://www.wattyenergie.nl/api/public/openapi.json
+- API schema: https://www.wattyenergie.nl/openapi.json (stable alias)
 - Market dashboard: https://www.wattyenergie.nl/energieprijzen-verwachting/
 - Privacy: https://www.wattyenergie.nl/privacy/#ai-assistenten
 - Terms: https://www.wattyenergie.nl/algemene-voorwaarden/
 
 ## Capabilities and limitations
 
-The live 3.0.0 release has 28 tools to compare Dutch household contracts using the website engine, analyse shared contract text, provide a safe PDF-upload handoff, calculate solar/heating/battery scenarios, plan EV charging with published hours, and request mailbox-confirmed savings alerts. A tool never signs an energy contract.
+The current live full server has 39 tools to compare Dutch household contracts using the website engine, analyse shared contract text, provide a safe PDF-upload handoff, calculate solar/heating/battery scenarios, plan EV charging with published hours, and request mailbox-confirmed savings alerts. The separate `/mcp/core` endpoint exposes seven read-only comparison tools with no prompts or writes. A tool never signs an energy contract.
 
 Supplier tariffs use the existing Selectra snapshot. Dynamic day-ahead prices use EnergyZero. CBS monthly consumer tariffs support explicitly labelled statistical baseline scenarios, **not** EPEX/TTF futures. Missing or stale data are not replaced with invented quotes. Every response must be read together with its units, tax basis, sources, assumptions and timestamps.
 
@@ -28,19 +30,19 @@ User-Agent/clientInfo are self-reported and never proof of ChatGPT identity. Too
 
 ## Connect
 
-Use the client's official remote MCP connector with the endpoint above. There is no invented installation deep link. ChatGPT directory availability and OpenAI approval are separate from MCP Registry publication. Claude/Codex/client availability depends on the client's supported features and account.
+Use the client's official remote MCP connector with `/mcp/core` for read-only comparisons, or `/mcp` when the user explicitly needs the full tool set. There is no invented installation deep link. ChatGPT directory availability and OpenAI approval are separate from MCP Registry publication. Claude/Codex/client availability depends on the client's supported features and account.
 
 Example remote config (for clients supporting this format):
 
 ```json
-{"mcpServers":{"wattyenergie":{"type":"http","url":"https://www.wattyenergie.nl/mcp"}}}
+{"mcpServers":{"wattyenergie":{"type":"http","url":"https://www.wattyenergie.nl/mcp/core"}}}
 ```
 
 Review the current client documentation; this is not a universal configuration format. For SDK integration see `examples/client.mjs`.
 
 ### Gemini CLI extension
 
-The root `gemini-extension.json` follows the official [extension format](https://geminicli.com/docs/extensions/reference/) and [Streamable HTTP configuration](https://geminicli.com/docs/tools/mcp-server/). For supported Gemini CLI accounts, install with the documented Git repository command:
+The root `gemini-extension.json` follows the official [extension format](https://geminicli.com/docs/extensions/reference/) and [Streamable HTTP configuration](https://geminicli.com/docs/tools/mcp-server/). It points to the read-only core route. For Gemini CLI accounts that support extensions, install with the documented Git repository command:
 
 ```sh
 gemini extensions install https://github.com/BRDEV1990/wattyenergie-mcp
