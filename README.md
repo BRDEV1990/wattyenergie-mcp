@@ -4,7 +4,7 @@ Public integration material only, at https://github.com/BRDEV1990/wattyenergie-m
 
 ## Release status
 
-Current live check on 13 December 2026: the production full server is version 3.2.1 with 39 tools. The Official MCP Registry still marks 3.0.0 as active/latest; no update has been submitted. The current read-only core route is `/mcp/core` with seven tools. See `docs/mcp-discovery-audit-2026-12-13.md` for current live evidence, client guidance and prepared directory copy.
+Current live check on 13 December 2026: Official MCP Registry version `3.2.1` is published (`isLatest=true`). Candidate `3.2.2` registers only the compact read-only endpoint `https://www.wattyenergie.nl/mcp/core` (7 tools, no prompts or write actions) in `server.json` so downstream directories such as Glama unambiguously index `/mcp/core`, while keeping the full 39-tool `https://www.wattyenergie.nl/mcp` endpoint 100% operational for existing integrations. Both `/mcp/core` and `/mcp` report version `3.2.2` once deployed. See `docs/mcp-discovery-audit-2026-12-13.md` for current live evidence, client guidance and prepared directory copy.
 
 Historical: on 5 December 2026 the public endpoint was independently verified as version 3.0.0 with 28 tools. Version 3.0.0 is active in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BRDEV1990%2Fwattyenergie/versions/3.0.0), published at 06:37 UTC. The previous 2.0.0 release remains in the Registry history. `registry/live-server.json` and `registry/live-tools.json` are historical snapshots verified against production health and the remote `tools/list`. Glama's 28-tool count was the 5 December check. Registry publication is not ChatGPT Directory approval or acceptance by other directories.
 
