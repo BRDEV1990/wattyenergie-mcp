@@ -1,10 +1,10 @@
 {
-  "version": "3.0.1",
+  "version": "3.2.2",
   "tools": [
     {
       "name": "compare_energy_contracts",
       "title": "Energiecontracten vergelijken",
-      "description": "Vergelijk actuele Nederlandse energiecontracten (stroom en gas) voor een huishouden op totale jaarkosten, met dezelfde berekening als www.wattyenergie.nl. Geeft per aanbieding tarieven, vaste kosten, netbeheerkosten, energiebelasting, belastingvermindering, welkomstbonus, teruglevervoorwaarden, jaar- en maandkosten en een aanmeldlink.\n\nEnglish: Use for a full Dutch household comparison with filters. Returns ranked offers, complete annual costs, sources and referral links. For a quick top three use get_cheapest_energy_deals; for savings against an existing contract use calculate_energy_savings.",
+      "description": "Vergelijk actuele Nederlandse energiecontracten (stroom en gas) voor een huishouden op totale jaarkosten, met dezelfde berekening als www.wattyenergie.nl. Geeft per aanbieding tarieven, vaste kosten, netbeheerkosten, energiebelasting, belastingvermindering, welkomstbonus, teruglevervoorwaarden, jaar- en maandkosten en een aanmeldlink. Vraagt iemand met zonnepanelen of overstappen of een thuisbatterij (of beide) meer oplevert? Gebruik dan bereken_thuisbatterij_advies.\n\nEnglish: Use for a full Dutch household comparison with filters (accepts solar_production_kwh and feed_in_kwh/solar_export_kwh). Returns ranked offers, complete annual costs, answer_summary, sources and referral links. GET-only web-fetch fallback: GET /api/public/compare-deals?electricity_kwh=...&gas_m3=... For a quick top three use get_cheapest_energy_deals; for savings against an existing contract use calculate_energy_savings.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -41,9 +41,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -60,7 +60,13 @@
             "type": "boolean"
           },
           "solar_export_kwh": {
-            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "feed_in_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
             "type": "number",
             "minimum": 0,
             "maximum": 50000
@@ -355,6 +361,23 @@
                     "string",
                     "null"
                   ]
+                },
+                "tariffs_age_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "tariffs_possibly_stale": {
+                  "type": "boolean"
+                },
+                "tariffs_freshness_label": {
+                  "type": "string",
+                  "enum": [
+                    "actueel",
+                    "mogelijk verouderd",
+                    "onbekend"
+                  ]
                 }
               },
               "required": [
@@ -482,6 +505,149 @@
             ],
             "additionalProperties": false
           },
+          "answer_summary": {
+            "type": "object",
+            "properties": {
+              "top3": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "product_name": {
+                      "type": "string"
+                    },
+                    "contract_type": {
+                      "type": "string",
+                      "enum": [
+                        "fixed",
+                        "variable",
+                        "dynamic"
+                      ]
+                    },
+                    "annual_cost_incl_bonus": {
+                      "type": "number"
+                    },
+                    "annual_cost_excl_bonus": {
+                      "type": "number"
+                    },
+                    "welcome_bonus_year1": {
+                      "type": "number"
+                    },
+                    "price_basis": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "estimate"
+                      ]
+                    },
+                    "tariffs_verified_on": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tariffs_freshness_label": {
+                      "type": "string",
+                      "enum": [
+                        "actueel",
+                        "mogelijk verouderd",
+                        "onbekend"
+                      ]
+                    },
+                    "link_type": {
+                      "type": "string",
+                      "enum": [
+                        "affiliate",
+                        "supplier_direct",
+                        "unavailable"
+                      ]
+                    },
+                    "signup_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "gross_savings_year1": {
+                      "type": "number"
+                    },
+                    "net_savings_year1_after_cancellation_fee": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "supplier",
+                    "product_name",
+                    "contract_type",
+                    "annual_cost_incl_bonus",
+                    "annual_cost_excl_bonus",
+                    "welcome_bonus_year1",
+                    "price_basis",
+                    "tariffs_verified_on",
+                    "tariffs_freshness_label",
+                    "link_type",
+                    "signup_url"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "tariffs_checked_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_statement": {
+                "type": "string"
+              },
+              "calculation_url": {
+                "type": "string"
+              },
+              "ranking_policy": {
+                "type": "string"
+              },
+              "current_annual_cost_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cancellation_fee_known": {
+                "type": "boolean"
+              },
+              "cancellation_fee": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "top3",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "source_statement",
+              "calculation_url",
+              "ranking_policy"
+            ],
+            "additionalProperties": false
+          },
           "affiliate_disclosure": {
             "type": "string"
           },
@@ -556,9 +722,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -575,7 +741,13 @@
             "type": "boolean"
           },
           "solar_export_kwh": {
-            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "feed_in_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
             "type": "number",
             "minimum": 0,
             "maximum": 50000
@@ -864,6 +1036,23 @@
                     "string",
                     "null"
                   ]
+                },
+                "tariffs_age_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "tariffs_possibly_stale": {
+                  "type": "boolean"
+                },
+                "tariffs_freshness_label": {
+                  "type": "string",
+                  "enum": [
+                    "actueel",
+                    "mogelijk verouderd",
+                    "onbekend"
+                  ]
                 }
               },
               "required": [
@@ -991,6 +1180,149 @@
             ],
             "additionalProperties": false
           },
+          "answer_summary": {
+            "type": "object",
+            "properties": {
+              "top3": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "product_name": {
+                      "type": "string"
+                    },
+                    "contract_type": {
+                      "type": "string",
+                      "enum": [
+                        "fixed",
+                        "variable",
+                        "dynamic"
+                      ]
+                    },
+                    "annual_cost_incl_bonus": {
+                      "type": "number"
+                    },
+                    "annual_cost_excl_bonus": {
+                      "type": "number"
+                    },
+                    "welcome_bonus_year1": {
+                      "type": "number"
+                    },
+                    "price_basis": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "estimate"
+                      ]
+                    },
+                    "tariffs_verified_on": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tariffs_freshness_label": {
+                      "type": "string",
+                      "enum": [
+                        "actueel",
+                        "mogelijk verouderd",
+                        "onbekend"
+                      ]
+                    },
+                    "link_type": {
+                      "type": "string",
+                      "enum": [
+                        "affiliate",
+                        "supplier_direct",
+                        "unavailable"
+                      ]
+                    },
+                    "signup_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "gross_savings_year1": {
+                      "type": "number"
+                    },
+                    "net_savings_year1_after_cancellation_fee": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "supplier",
+                    "product_name",
+                    "contract_type",
+                    "annual_cost_incl_bonus",
+                    "annual_cost_excl_bonus",
+                    "welcome_bonus_year1",
+                    "price_basis",
+                    "tariffs_verified_on",
+                    "tariffs_freshness_label",
+                    "link_type",
+                    "signup_url"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "tariffs_checked_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_statement": {
+                "type": "string"
+              },
+              "calculation_url": {
+                "type": "string"
+              },
+              "ranking_policy": {
+                "type": "string"
+              },
+              "current_annual_cost_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cancellation_fee_known": {
+                "type": "boolean"
+              },
+              "cancellation_fee": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "top3",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "source_statement",
+              "calculation_url",
+              "ranking_policy"
+            ],
+            "additionalProperties": false
+          },
           "affiliate_disclosure": {
             "type": "string"
           },
@@ -1028,7 +1360,7 @@
     {
       "name": "calculate_energy_savings",
       "title": "Besparing berekenen",
-      "description": "Bereken hoeveel een huishouden bespaart door over te stappen: huidige jaarkosten, nieuwe jaarkosten, bruto en netto besparing (na opzegvergoeding) en de beste drie alternatieven met aanmeldlink. Ontbreken huidige tarieven, dan komt status \"needs_input\" met de vragen die nog nodig zijn.\n\nEnglish: Use when the user wants savings against their current contract. Supply annual usage and known current tax-inclusive rates and fixed costs. Returns needs_input or current costs and gross/net savings. compare_current_contract is a compatibility alias; do not call both.",
+      "description": "Bereken hoeveel een huishouden bespaart door over te stappen: huidige jaarkosten, nieuwe jaarkosten, bruto en netto besparing (na opzegvergoeding) en de beste drie alternatieven met aanmeldlink. Ontbreken huidige tarieven, dan komt status \"needs_input\" met de vragen die nog nodig zijn.\n\nEnglish: Use when the user wants savings against their current contract. Supply annual usage (supports feed_in_kwh/solar_export_kwh) and known current tax-inclusive rates and fixed costs. Returns needs_input or current costs, gross/net savings and answer_summary. GET-only web-fetch fallback: GET /api/public/calculate-energy-savings?... compare_current_contract is a compatibility alias; do not call both.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1065,9 +1397,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -1084,7 +1416,13 @@
             "type": "boolean"
           },
           "solar_export_kwh": {
-            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "feed_in_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
             "type": "number",
             "minimum": 0,
             "maximum": 50000
@@ -1170,6 +1508,33 @@
                 "minimum": 0,
                 "maximum": 1
               },
+              "feed_in_compensation_above_20000_per_kwh": {
+                "description": "Huidige terugleververgoeding boven 20.000 kWh per jaar, in EUR/kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "fixed_feed_in_costs_per_year": {
+                "description": "Huidige vaste terugleverkosten per jaar in EUR, op dezelfde belastingbasis als de opgegeven tarieven.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "contract_start_date": {
+                "description": "Begindatum van het huidige contract, indien bekend.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "tariff_mode": {
+                "description": "Herkomst van de expliciet opgegeven huidige tarieven. Schat geen ontbrekende tarieven; vraag ze uit.",
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "provider",
+                  "market"
+                ]
+              },
               "contract_kind": {
                 "description": "Soort huidig contract",
                 "type": "string",
@@ -1190,6 +1555,12 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 2000
+              },
+              "recoverable_welcome_bonus": {
+                "description": "Bevestigd bedrag dat je huidige leverancier bij opzegging kan terugvorderen. Laat weg als dit onbekend is; vul alleen 0 in als bevestigd is dat niets wordt teruggevorderd.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
               }
             }
           }
@@ -1491,6 +1862,23 @@
                     "null"
                   ]
                 },
+                "tariffs_age_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "tariffs_possibly_stale": {
+                  "type": "boolean"
+                },
+                "tariffs_freshness_label": {
+                  "type": "string",
+                  "enum": [
+                    "actueel",
+                    "mogelijk verouderd",
+                    "onbekend"
+                  ]
+                },
                 "savings": {
                   "type": "object",
                   "properties": {
@@ -1652,6 +2040,149 @@
               "source_statement",
               "calculation_url",
               "calculation_url_note"
+            ],
+            "additionalProperties": false
+          },
+          "answer_summary": {
+            "type": "object",
+            "properties": {
+              "top3": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "product_name": {
+                      "type": "string"
+                    },
+                    "contract_type": {
+                      "type": "string",
+                      "enum": [
+                        "fixed",
+                        "variable",
+                        "dynamic"
+                      ]
+                    },
+                    "annual_cost_incl_bonus": {
+                      "type": "number"
+                    },
+                    "annual_cost_excl_bonus": {
+                      "type": "number"
+                    },
+                    "welcome_bonus_year1": {
+                      "type": "number"
+                    },
+                    "price_basis": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "estimate"
+                      ]
+                    },
+                    "tariffs_verified_on": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tariffs_freshness_label": {
+                      "type": "string",
+                      "enum": [
+                        "actueel",
+                        "mogelijk verouderd",
+                        "onbekend"
+                      ]
+                    },
+                    "link_type": {
+                      "type": "string",
+                      "enum": [
+                        "affiliate",
+                        "supplier_direct",
+                        "unavailable"
+                      ]
+                    },
+                    "signup_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "gross_savings_year1": {
+                      "type": "number"
+                    },
+                    "net_savings_year1_after_cancellation_fee": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "supplier",
+                    "product_name",
+                    "contract_type",
+                    "annual_cost_incl_bonus",
+                    "annual_cost_excl_bonus",
+                    "welcome_bonus_year1",
+                    "price_basis",
+                    "tariffs_verified_on",
+                    "tariffs_freshness_label",
+                    "link_type",
+                    "signup_url"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "tariffs_checked_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_statement": {
+                "type": "string"
+              },
+              "calculation_url": {
+                "type": "string"
+              },
+              "ranking_policy": {
+                "type": "string"
+              },
+              "current_annual_cost_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cancellation_fee_known": {
+                "type": "boolean"
+              },
+              "cancellation_fee": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "top3",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "source_statement",
+              "calculation_url",
+              "ranking_policy"
             ],
             "additionalProperties": false
           },
@@ -2016,6 +2547,72 @@
           "total_tariffs": {
             "type": "number"
           },
+          "supplier_profile": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "official_brand": {
+                    "type": "string"
+                  },
+                  "primary_url": {
+                    "type": "string"
+                  },
+                  "offer_status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "no_active_offer"
+                    ]
+                  },
+                  "contract_party": {
+                    "type": "string"
+                  },
+                  "license_note": {
+                    "type": "string"
+                  },
+                  "acm_register_url": {
+                    "type": "string"
+                  },
+                  "official_website": {
+                    "type": "string"
+                  },
+                  "summary_answer": {
+                    "type": "string"
+                  },
+                  "key_attention_point": {
+                    "type": "string"
+                  },
+                  "checked_at": {
+                    "type": "string"
+                  },
+                  "missing_sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "official_brand",
+                  "primary_url",
+                  "offer_status",
+                  "contract_party",
+                  "license_note",
+                  "acm_register_url",
+                  "official_website",
+                  "summary_answer",
+                  "key_attention_point",
+                  "checked_at",
+                  "missing_sources"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "taxes_incl_vat": {
             "type": "object",
             "properties": {
@@ -2368,7 +2965,7 @@
     {
       "name": "calculate_solar_impact",
       "title": "Zonnepanelen en salderen",
-      "description": "Bereken per contract wat zonnepanelen opleveren, met terugleververgoeding, terugleverkosten en het einde van salderen op 1 januari 2027, voor een contract dat vandaag start.\n\nEnglish: Use for solar production/export impact on contract costs and the 2027 net-metering change. Requires household usage and annual solar production. For investment/payback with a supplied purchase price use calculate_solar_investment.",
+      "description": "Bereken per contract wat zonnepanelen opleveren, met terugleververgoeding, terugleverkosten en het einde van salderen op 1 januari 2027, voor een contract dat vandaag start. Voor de keuze tussen contract houden, overstappen, een thuisbatterij (zoals Zendure) of combineren: gebruik bereken_thuisbatterij_advies.\n\nEnglish: Use for solar production/export impact on contract costs and the 2027 net-metering change. Requires household usage and annual solar production. For investment/payback with a supplied purchase price use calculate_solar_investment.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2405,9 +3002,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -2720,6 +3317,23 @@
                     "null"
                   ]
                 },
+                "tariffs_age_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "tariffs_possibly_stale": {
+                  "type": "boolean"
+                },
+                "tariffs_freshness_label": {
+                  "type": "string",
+                  "enum": [
+                    "actueel",
+                    "mogelijk verouderd",
+                    "onbekend"
+                  ]
+                },
                 "solar": {
                   "type": "object",
                   "properties": {
@@ -2920,7 +3534,7 @@
     {
       "name": "get_comparison_link",
       "title": "Link naar persoonlijke vergelijking",
-      "description": "Maak een link naar de volledige persoonlijke vergelijking op www.wattyenergie.nl met het verbruik ingevuld. Gebruik deze als de gebruiker alle aanbiedingen wil zien, zijn huidige contract wil invullen of gratis besparingsalerts wil.\n\nEnglish: Use when only a prefilled website comparison link is needed. Requires annual usage; returns a URL without running a market comparison.",
+      "description": "Geef een veilige link naar de volledige vergelijking op www.wattyenergie.nl. De link herstelt ondersteunde invoer met een versleuteld token in het browserfragment; dat token verloopt na 30 minuten en de leesbare URL bevat geen verbruiksgegevens.\n\nEnglish: Use for a safe website comparison link without running a market comparison. The link restores supported inputs through an encrypted browser-fragment token that expires after 30 minutes; no readable usage data appears in the URL.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2957,9 +3571,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -2976,7 +3590,13 @@
             "type": "boolean"
           },
           "solar_export_kwh": {
-            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "feed_in_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
             "type": "number",
             "minimum": 0,
             "maximum": 50000
@@ -2986,6 +3606,34 @@
             "type": "number",
             "minimum": 0,
             "maximum": 50000
+          },
+          "contract_type": {
+            "description": "Vast (fixed), variabel (variable), dynamisch (dynamic) of alles (any, standaard)",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic",
+              "any"
+            ]
+          },
+          "contract_years": {
+            "description": "Gewenste looptijd van een vast contract in jaren (1, 2, 3 ...)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "green_only": {
+            "description": "Alleen groene stroom",
+            "type": "boolean"
+          },
+          "scenario": {
+            "description": "Open met huidige tarieven of de scenario-weergave na 2027.",
+            "type": "string",
+            "enum": [
+              "now",
+              "post2027"
+            ]
           }
         },
         "required": [
@@ -2998,6 +3646,10 @@
         "properties": {
           "personal_comparison_url": {
             "type": "string"
+          },
+          "inputs_used": {},
+          "prefilled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -4015,7 +4667,7 @@
     {
       "name": "calculate_home_battery",
       "title": "Thuisbatterij doorrekenen",
-      "description": "Bereken wat een thuisbatterij bespaart bij jouw verbruik, opwek en contract (2026 met salderen, vanaf 2027 zonder), de terugverdientijd bij een opgegeven prijs, of tot welke prijs hij zich terugverdient. Met alle aannames en bronnen.\n\nEnglish: Use for battery savings and simple payback using usage, solar production and battery capacity. Only calculate payback if the user supplies an investment cost; do not invent one.",
+      "description": "Eenvoudige doorrekening voor een specifieke eigen batterijofferte (kWh + offerteprijs). Voor de volledige keuzehulp met 4 scenario's (contract houden, overstappen, thuisbatterij of combineren) en passende Zendure-configuraties: gebruik bereken_thuisbatterij_advies.\n\nEnglish: Use for battery savings and simple payback using usage, solar production and battery capacity. Only calculate payback if the user supplies an investment cost; do not invent one. For the 4-scenario decision advisor (keep contract vs switch vs battery vs both, including Zendure configurations), use bereken_thuisbatterij_advies.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4220,6 +4872,504 @@
       },
       "annotations": {
         "title": "Thuisbatterij doorrekenen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "bereken_thuisbatterij_advies",
+      "title": "Thuisbatterij-keuzehulp (contract vs batterij)",
+      "description": "Beantwoordt voor Nederlandse huishoudens met zonnepanelen wat financieel het meeste oplevert: huidig contract houden, overstappen, een thuisbatterij nemen (incl. passende Zendure-configuratie via Daisycon), of beide combineren. Ondersteunt gedeeltelijke invoer zonder verplichte postcode of e-mail, splitst contractvoordeel en batterijvoordeel zonder dubbeltelling, houdt rekening met terugleverstaffels, dagprofiel en salderingsregels 2026/2027, en geeft alleen geverifieerde links terug. Read-only, zonder bijwerkingen.\n\nEnglish: Use for Dutch solar households asking whether keeping their contract, switching contracts, adding a home battery (including verified Zendure partner configurations), or combining both yields the best net financial result. Accepts partial input without requiring postcode, email, or product choice; separates contract gain from battery gain without double counting; respects 2026/2027 net-metering rules and feed-in tiers; returns only verified links with commission disclosure. Read-only with zero side effects.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solar_export_kwh": {
+            "description": "Stroom die per jaar aan het net is teruggeleverd (kWh op jaarafrekening). Onderscheid dit van totale opwek.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "solar_production_kwh": {
+            "description": "Totale jaarlijkse opwek van de zonnepanelen (kWh). Als alleen opwek bekend is, vraagt Watty ook naar teruglevering.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "net_import_kwh": {
+            "description": "Jaarlijkse netafname van stroom (kWh gekocht van het net).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "total_consumption_kwh": {
+            "description": "Totaal jaarlijks stroomverbruik inclusief direct verbruikte zonnestroom (kWh).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "direct_self_use_kwh": {
+            "description": "Direct eigen verbruik van zonnestroom per jaar (kWh), indien bekend.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "day_profile": {
+            "description": "Dagprofiel: 'daytime_home' (veel overdag thuis), 'balanced' (gemiddeld), of 'evening_heavy' (overdag weg, 's avonds veel verbruik).",
+            "type": "string",
+            "enum": [
+              "daytime_home",
+              "balanced",
+              "evening_heavy"
+            ]
+          },
+          "postcode": {
+            "description": "Optionele Nederlandse postcode (geen verplichte eerste stap).",
+            "type": "string",
+            "maxLength": 10
+          },
+          "gas_m3": {
+            "description": "Optioneel jaarlijks gasverbruik (m3).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "current_import_rate_eur": {
+            "description": "Huidig all-in stroomtarief incl. energiebelasting en btw (€/kWh).",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 3
+          },
+          "current_feed_in_compensation_eur": {
+            "description": "Huidige terugleververgoeding (€/kWh).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "current_feed_in_cost_eur": {
+            "description": "Huidige variabele terugleverkosten (€/kWh).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "current_provider": {
+            "description": "Naam van de huidige energieleverancier.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "current_contract_kind": {
+            "description": "Type huidig contract (fixed, variable of dynamic).",
+            "type": "string",
+            "enum": [
+              "fixed",
+              "variable",
+              "dynamic"
+            ]
+          },
+          "cancellation_fee_eur": {
+            "description": "Eventuele opzegvergoeding bij overstappen (€).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "period_start_date": {
+            "description": "Optionele startdatum (YYYY-MM-DD) om salderingswissel 2026/2027 mee te nemen.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "period_end_date": {
+            "description": "Optionele einddatum (YYYY-MM-DD).",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "lifetime_years": {
+            "description": "Gebruiksduur in jaren (standaard 10).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "custom_investment_eur": {
+            "description": "Optionele eigen offerteprijs incl. installatie (€).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "custom_battery_kwh": {
+            "description": "Optionele eigen batterijcapaciteit (kWh).",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 50
+          },
+          "source_context": {
+            "description": "Gebruik 'generic_top3' als de bezoeker van een voorbeeldprofiel komt; dan vraagt Watty eerst naar de eigen gegevens.",
+            "type": "string",
+            "enum": [
+              "personal",
+              "generic_top3"
+            ]
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "model_version": {
+            "type": "string"
+          },
+          "profile_version": {
+            "type": "string"
+          },
+          "catalog_version": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string"
+          },
+          "needs_more_info": {
+            "type": "boolean"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_question": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "explanation": {
+                    "type": "string"
+                  },
+                  "quickAnswers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "field",
+                  "question",
+                  "explanation",
+                  "quickAnswers"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome_category": {
+            "type": "string",
+            "enum": [
+              "behoeft_meer_gegevens",
+              "huidig_contract_houden",
+              "alleen_overstappen",
+              "alleen_thuisbatterij",
+              "overstappen_en_thuisbatterij",
+              "aanschaf_loont_waarschijnlijk_niet"
+            ]
+          },
+          "headline_answer": {
+            "type": "string"
+          },
+          "summary_text": {
+            "type": "string"
+          },
+          "units": {
+            "type": "object",
+            "properties": {
+              "energy": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "payback": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "energy",
+              "currency",
+              "payback"
+            ],
+            "additionalProperties": false
+          },
+          "attribution": {
+            "type": "object",
+            "properties": {
+              "contractGainYear1Eur": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "contractGainRecurringEur": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "batteryGainAnnualEur": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "totalGainYear1Eur": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "totalGainRecurringEur": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "bestContractChangedWithBattery": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "contractGainYear1Eur",
+              "contractGainRecurringEur",
+              "batteryGainAnnualEur",
+              "totalGainYear1Eur",
+              "totalGainRecurringEur",
+              "bestContractChangedWithBattery"
+            ],
+            "additionalProperties": false
+          },
+          "uncertainty_band": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "voorzichtigEur": {
+                    "type": "number"
+                  },
+                  "centraalEur": {
+                    "type": "number"
+                  },
+                  "gunstigEur": {
+                    "type": "number"
+                  },
+                  "explanation": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "voorzichtigEur",
+                  "centraalEur",
+                  "gunstigEur",
+                  "explanation"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenarios": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "recommended_configuration": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configuration_comparison": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "partner_offer": {
+            "type": "object",
+            "properties": {
+              "partnerName": {
+                "type": "string"
+              },
+              "recommendedProductId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verifiedLink": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ctaLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "configurationName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "commissionDisclosure": {
+                "type": "string"
+              },
+              "isMarketWideClaim": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "partnerName",
+              "recommendedProductId",
+              "verifiedLink",
+              "ctaLabel",
+              "configurationName",
+              "commissionDisclosure",
+              "isMarketWideClaim"
+            ],
+            "additionalProperties": false
+          },
+          "primary_next_step": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "label",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "isAssumption": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "value",
+                "source",
+                "isAssumption"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "what_could_change_outcome": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "page_url": {
+            "type": "string"
+          },
+          "comparison_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_version",
+          "profile_version",
+          "catalog_version",
+          "calculated_at",
+          "needs_more_info",
+          "missing_fields",
+          "next_question",
+          "outcome_category",
+          "headline_answer",
+          "summary_text",
+          "units",
+          "attribution",
+          "uncertainty_band",
+          "scenarios",
+          "recommended_configuration",
+          "configuration_comparison",
+          "partner_offer",
+          "primary_next_step",
+          "assumptions",
+          "what_could_change_outcome",
+          "data_sources",
+          "warnings",
+          "page_url",
+          "comparison_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Thuisbatterij-keuzehulp (contract vs batterij)",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -4555,6 +5705,320 @@
       }
     },
     {
+      "name": "calculate_contract_reminder_date",
+      "title": "Bereken vergelijkdatum vóór contracteinde",
+      "description": "Bereken op basis van een contracteinddatum het aanbevolen vergelijk- en herinneringsmoment (standaard 8 weken vooraf, aanpasbaar naar 4 weken of eigen datum). Geen e-mailadres nodig en stuurt geen mail. Retourneert de drie mogelijke uitkomsten en de publieke Watty-link zonder persoonsgegevens.\n\nEnglish: Read-only planner for a contract end date. Calculates the recommended comparison/reminder date (default 8 weeks before end date, customizable to 4 weeks or custom date) and returns the public Watty check URL without personal data. Sends no email.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contract_end_date": {
+            "description": "Einddatum van het huidige vaste energiecontract in YYYY-MM-DD (optioneel bij variabel/onbekend contract).",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "lead_weeks": {
+            "description": "Aantal weken vóór de einddatum om te herinneren; standaard 8 weken.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "custom_reminder_date": {
+            "description": "Zelfgekozen toekomstige herinneringsdatum in YYYY-MM-DD.",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "scheduled_future",
+              "reminder_passed_contract_active",
+              "contract_ended_or_unknown"
+            ]
+          },
+          "today_nl": {
+            "type": "string"
+          },
+          "contract_end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reminder_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eight_weeks_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "four_weeks_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "can_schedule_reminder": {
+            "type": "boolean"
+          },
+          "days_until_end_date": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "days_until_reminder": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "headline": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "primary_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "today_nl",
+          "contract_end_date",
+          "reminder_date",
+          "eight_weeks_date",
+          "four_weeks_date",
+          "can_schedule_reminder",
+          "days_until_end_date",
+          "days_until_reminder",
+          "headline",
+          "detail",
+          "primary_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Bereken vergelijkdatum vóór contracteinde",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "manage_contract_reminder",
+      "title": "Beheer je contractherinnering",
+      "description": "Stel een eenmalige persoonlijke contractherinnering per e-mail in (action='create'), wijzig deze (action='update') of annuleer deze (action='cancel'). Deelt dezelfde herinnering met de website. Vereist expliciete e-mailtoestemming bij aanmaken; herinnering wordt pas actief na mailboxbevestiging en schakelt de bespaaralert niet automatisch in.\n\nEnglish: Create, update or cancel a personal contract end-date reminder shared with the website. Requires explicit email consent for create; stays inactive until mailbox confirmation and does not auto-enable savings alerts. Update/cancel send a private manage link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "cancel"
+            ],
+            "description": "create om een herinnering aan te vragen, update om een beheerlink voor wijzigen te sturen, cancel om een annuleringslink te sturen."
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "E-mailadres waarop de herinnering of beheerlink wordt ontvangen."
+          },
+          "email_notifications_consent": {
+            "description": "Verplicht true bij action='create' als de gebruiker expliciet om een herinneringsmail vraagt.",
+            "type": "boolean"
+          },
+          "contract_end_date": {
+            "description": "Bevestigde einddatum van het contract (YYYY-MM-DD). Optioneel bij een eigen toekomstige herinneringsdatum.",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timing_choice": {
+            "description": "Kies 8_weeks (standaard), 4_weeks of custom.",
+            "type": "string",
+            "enum": [
+              "8_weeks",
+              "4_weeks",
+              "custom"
+            ]
+          },
+          "lead_weeks": {
+            "description": "Aantal weken vóór de einddatum (standaard 8).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "custom_reminder_date": {
+            "description": "Eigen toekomstige herinneringsdatum (YYYY-MM-DD) bij timing_choice='custom'.",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "current_supplier": {
+            "description": "Huidige energieleverancier, optioneel.",
+            "type": "string",
+            "maxLength": 100
+          },
+          "electricity_kwh": {
+            "description": "Optioneel jaarlijks stroomverbruik in kWh voor een persoonlijkere vergelijking.",
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 50000
+          },
+          "gas_m3": {
+            "description": "Optioneel jaarlijks gasverbruik in m³.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "has_solar": {
+            "description": "Optioneel: heeft het huishouden zonnepanelen?",
+            "type": "boolean"
+          },
+          "solar_export_kwh": {
+            "description": "Optioneel: jaarlijks teruggeleverde stroom in kWh.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000
+          }
+        },
+        "required": [
+          "action",
+          "email"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "needs_input",
+              "confirmation_pending",
+              "approval_pending",
+              "date_not_in_future",
+              "rate_limited",
+              "email_unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reminder_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contract_end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primary_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "primary_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Beheer je contractherinnering",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_business_energy_guidance",
+      "description": "Zakelijke energie voor zzp, horeca, kantoor, retail, startups en MKB/grootzakelijk: dezelfde brongebonden uitleg, vragen en checklists als WattyEnergie.nl. Geen zakelijke tarieven, prijsvergelijking of offerteberekening. Alleen goedgekeurde zakelijke routes van Essent en Vattenfall, met commerciële toelichting. Kies aansluitcategorie alleen als gebruiker die bevestigt; nooit afleiden uit kWh. Gebruik deze tool, niet de particuliere prijsvergelijker, bij zakelijke vragen.\n\nEnglish: Use for Dutch business-energy questions, including self-employed home workers, hospitality, offices, shops, startups and MKB/large connections. Returns the exact website guidance, checklists, primary sources and approved business referral routes. There is NO business tariff comparison, quote calculator or cheapest-provider ranking. Never use household contract tools to invent business offers; never infer connection class from annual kWh. Ask for a confirmed connection category or keep it unknown. Disclose the commercial relationship.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "default": "general",
+            "type": "string",
+            "enum": [
+              "general",
+              "zzp",
+              "horeca",
+              "kantoor",
+              "retail",
+              "startup",
+              "essent",
+              "eneco",
+              "vattenfall-mkb",
+              "vattenfall-grootzakelijk"
+            ]
+          },
+          "connection_category": {
+            "default": "unknown",
+            "description": "Alleen een door de gebruiker bevestigde aansluitcategorie; nooit afleiden uit kWh, branche of bedrijfsgrootte.",
+            "type": "string",
+            "enum": [
+              "unknown",
+              "small",
+              "large"
+            ]
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
       "name": "analyze_energy_contract",
       "description": "Analyseer door de gebruiker gedeelde contracttekst. Vereist expliciete toestemming; geef nooit adres/IBAN/klantnummer door. Zonder tekst volgt een veilige PDF-uploadmogelijkheid op de website. PDF wordt niet bewaard; een upload is geen toestemming voor e-mailalerts.\n\nEnglish: Use for authorised contract text with explicit consent, or a safe website PDF-upload handoff without text. Returns fields requiring user review, not verified market offers. Never fetch document URLs.",
       "inputSchema": {
@@ -4770,9 +6234,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -4789,7 +6253,13 @@
             "type": "boolean"
           },
           "solar_export_kwh": {
-            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "feed_in_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
             "type": "number",
             "minimum": 0,
             "maximum": 50000
@@ -4875,6 +6345,33 @@
                 "minimum": 0,
                 "maximum": 1
               },
+              "feed_in_compensation_above_20000_per_kwh": {
+                "description": "Huidige terugleververgoeding boven 20.000 kWh per jaar, in EUR/kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "fixed_feed_in_costs_per_year": {
+                "description": "Huidige vaste terugleverkosten per jaar in EUR, op dezelfde belastingbasis als de opgegeven tarieven.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "contract_start_date": {
+                "description": "Begindatum van het huidige contract, indien bekend.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "tariff_mode": {
+                "description": "Herkomst van de expliciet opgegeven huidige tarieven. Schat geen ontbrekende tarieven; vraag ze uit.",
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "provider",
+                  "market"
+                ]
+              },
               "contract_kind": {
                 "description": "Soort huidig contract",
                 "type": "string",
@@ -4895,6 +6392,12 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 2000
+              },
+              "recoverable_welcome_bonus": {
+                "description": "Bevestigd bedrag dat je huidige leverancier bij opzegging kan terugvorderen. Laat weg als dit onbekend is; vul alleen 0 in als bevestigd is dat niets wordt teruggevorderd.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
               }
             }
           }
@@ -5196,6 +6699,23 @@
                     "null"
                   ]
                 },
+                "tariffs_age_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "tariffs_possibly_stale": {
+                  "type": "boolean"
+                },
+                "tariffs_freshness_label": {
+                  "type": "string",
+                  "enum": [
+                    "actueel",
+                    "mogelijk verouderd",
+                    "onbekend"
+                  ]
+                },
                 "savings": {
                   "type": "object",
                   "properties": {
@@ -5357,6 +6877,149 @@
               "source_statement",
               "calculation_url",
               "calculation_url_note"
+            ],
+            "additionalProperties": false
+          },
+          "answer_summary": {
+            "type": "object",
+            "properties": {
+              "top3": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "number"
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "product_name": {
+                      "type": "string"
+                    },
+                    "contract_type": {
+                      "type": "string",
+                      "enum": [
+                        "fixed",
+                        "variable",
+                        "dynamic"
+                      ]
+                    },
+                    "annual_cost_incl_bonus": {
+                      "type": "number"
+                    },
+                    "annual_cost_excl_bonus": {
+                      "type": "number"
+                    },
+                    "welcome_bonus_year1": {
+                      "type": "number"
+                    },
+                    "price_basis": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "estimate"
+                      ]
+                    },
+                    "tariffs_verified_on": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tariffs_freshness_label": {
+                      "type": "string",
+                      "enum": [
+                        "actueel",
+                        "mogelijk verouderd",
+                        "onbekend"
+                      ]
+                    },
+                    "link_type": {
+                      "type": "string",
+                      "enum": [
+                        "affiliate",
+                        "supplier_direct",
+                        "unavailable"
+                      ]
+                    },
+                    "signup_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "gross_savings_year1": {
+                      "type": "number"
+                    },
+                    "net_savings_year1_after_cancellation_fee": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "supplier",
+                    "product_name",
+                    "contract_type",
+                    "annual_cost_incl_bonus",
+                    "annual_cost_excl_bonus",
+                    "welcome_bonus_year1",
+                    "price_basis",
+                    "tariffs_verified_on",
+                    "tariffs_freshness_label",
+                    "link_type",
+                    "signup_url"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "tariffs_checked_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tariffs_checked_newest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_statement": {
+                "type": "string"
+              },
+              "calculation_url": {
+                "type": "string"
+              },
+              "ranking_policy": {
+                "type": "string"
+              },
+              "current_annual_cost_incl_vat": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cancellation_fee_known": {
+                "type": "boolean"
+              },
+              "cancellation_fee": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "top3",
+              "tariffs_checked_on",
+              "tariffs_checked_newest",
+              "source_statement",
+              "calculation_url",
+              "ranking_policy"
             ],
             "additionalProperties": false
           },
@@ -5657,7 +7320,7 @@
     },
     {
       "name": "analyze_best_switching_moment",
-      "description": "Vergelijk actuele vaste, variabele en dynamische opties met het huidige contract, inclusief bekende opzegvergoeding. Geef de beste actuele deals plus monitoring; voorspel geen gegarandeerd gunstiger toekomstig overstapmoment.\n\nEnglish: Use for a decision comparing contract types against the current contract. Returns best current options, known fee treatment and uncertainty, not a guaranteed cheaper future switching date.",
+      "description": "Vergelijk actuele vaste, variabele en dynamische opties met het huidige contract en geef een machineleesbare decision.status. Een advies vereist bevestigde kosten, eventuele terugvorderbare bonus en een afzonderlijk geverifieerde aanbieding. Geef bij ontbrekende gegevens MORE_INFORMATION_REQUIRED of OFFER_VERIFICATION_REQUIRED; voorspel geen gegarandeerd gunstiger toekomstig overstapmoment.\n\nEnglish: Use to compare current contract types and request a machine-readable decision. The result requires confirmed current costs, any recoverable existing bonus, and a separately verified offer. It returns MORE_INFORMATION_REQUIRED or OFFER_VERIFICATION_REQUIRED rather than making an unsupported recommendation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5694,9 +7357,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -5713,7 +7376,13 @@
             "type": "boolean"
           },
           "solar_export_kwh": {
-            "description": "Jaarlijkse teruglevering aan het net in kWh",
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias: feed_in_kwh)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "feed_in_kwh": {
+            "description": "Jaarlijkse teruglevering aan het net in kWh (alias voor solar_export_kwh)",
             "type": "number",
             "minimum": 0,
             "maximum": 50000
@@ -5799,6 +7468,33 @@
                 "minimum": 0,
                 "maximum": 1
               },
+              "feed_in_compensation_above_20000_per_kwh": {
+                "description": "Huidige terugleververgoeding boven 20.000 kWh per jaar, in EUR/kWh.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "fixed_feed_in_costs_per_year": {
+                "description": "Huidige vaste terugleverkosten per jaar in EUR, op dezelfde belastingbasis als de opgegeven tarieven.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "contract_start_date": {
+                "description": "Begindatum van het huidige contract, indien bekend.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "tariff_mode": {
+                "description": "Herkomst van de expliciet opgegeven huidige tarieven. Schat geen ontbrekende tarieven; vraag ze uit.",
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "provider",
+                  "market"
+                ]
+              },
               "contract_kind": {
                 "description": "Soort huidig contract",
                 "type": "string",
@@ -5819,6 +7515,12 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 2000
+              },
+              "recoverable_welcome_bonus": {
+                "description": "Bevestigd bedrag dat je huidige leverancier bij opzegging kan terugvorderen. Laat weg als dit onbekend is; vul alleen 0 in als bevestigd is dat niets wordt teruggevorderd.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
               }
             }
           }
@@ -6022,9 +7724,9 @@
             ]
           },
           "postcode": {
-            "description": "Postcode, bijv. 1234AB. Optioneel; geeft regionale netbeheerkosten.",
+            "description": "Alleen cijfers nodig: postcode 1234 is voldoende voor regionale netbeheerkosten. Volledige postcode 1234AB mag ook; huisnummer is niet nodig.",
             "type": "string",
-            "maxLength": 10
+            "pattern": "^(?:\\d{4}|\\d{4}[A-Z]{2})$"
           },
           "electricity_connection": {
             "description": "Aansluitwaarde stroom, bijv. 1x25A, 3x25A, 3x35A, 3x50A, 3x63A of 3x80A (staat op de hoofdschakelaar). Optioneel; standaard 3x25A. Groter dan 3x25A geeft flink hogere netbeheerkosten; vraag ernaar bij warmtepomp, laadpaal of hoog verbruik.",
@@ -6108,6 +7810,1027 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_unit_price_difference",
+      "description": "Bereken het verschil in uitsluitend het verbruiksafhankelijke tariefdeel: jaarverbruik maal verschil tussen twee door de gebruiker opgegeven tarieven op dezelfde belastingbasis en over dezelfde periode. Gas in m³, stroom als netafname in kWh. Geen dagprijs naar een jaar extrapoleren; geen vaste kosten, bonussen of persoonlijke contractbesparing claimen. English: supplied comparable unit-price difference, same executor as the website.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fuel": {
+            "type": "string",
+            "enum": [
+              "gas",
+              "electricity"
+            ]
+          },
+          "annualUsage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "tariffA": {
+            "type": "number",
+            "minimum": -5,
+            "maximum": 100
+          },
+          "tariffB": {
+            "type": "number",
+            "minimum": -5,
+            "maximum": 100
+          },
+          "comparableBasis": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "fuel",
+          "annualUsage",
+          "tariffA",
+          "tariffB",
+          "comparableBasis"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "calculator_id": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "result": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sources": {},
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculation_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "status",
+          "calculator_id",
+          "calculated_at",
+          "inputs_used",
+          "result",
+          "sources",
+          "assumptions",
+          "units",
+          "calculation_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_net_switching_advantage",
+      "description": "Reken een expliciet opgegeven overstapscenario na: voordeel vóór correcties min bevestigde opzegvergoeding min daadwerkelijk vervallende bonus, over dezelfde periode. Gebruik voor '300 min 180 min 150', niet om actuele contractaanbiedingen te schatten. Trek geen oude al ontvangen bonus af en corrigeer niet dubbel. English: supplied same-period net switching scenario, identical to the website teaching method, not a market comparison.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "grossAdvantageEur": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000,
+            "description": "Voordeel over dezelfde periode in EUR, vóór opzegvergoeding én vervallende bonus."
+          },
+          "cancellationFeeEur": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Bevestigde opzegvergoeding in EUR; onbekend is niet 0."
+          },
+          "forfeitedBonusEur": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Bevestigde daadwerkelijk vervallende bonus; geen oude al ontvangen bonus."
+          },
+          "periodMonths": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Aantal maanden waarop alle bedragen betrekking hebben."
+          },
+          "grossExcludesAdjustments": {
+            "type": "boolean",
+            "const": true,
+            "description": "Bevestiging dat beide correcties nog niet in het startbedrag zitten."
+          }
+        },
+        "required": [
+          "grossAdvantageEur",
+          "cancellationFeeEur",
+          "forfeitedBonusEur",
+          "periodMonths",
+          "grossExcludesAdjustments"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "calculator_id": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "result": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sources": {},
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculation_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "status",
+          "calculator_id",
+          "calculated_at",
+          "inputs_used",
+          "result",
+          "sources",
+          "assumptions",
+          "units",
+          "calculation_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_ev_charging",
+      "description": "Bereken thuis versus publiek laden, EUR per 100 km, maandkosten, net-kWh per jaar, jaarvoordeel en eenvoudige terugverdientijd. Gebruik voor 'wat kost 100 km thuisladen?', niet voor goedkope uurprijzen. Vraag de verplichte invoer uit; alle prijzen zijn opgegeven scenario's, geen opgehaalde offerte. English: EV charging costs and simple payback using the exact website calculator.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "annualKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Kilometers per jaar."
+          },
+          "homePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percentage van de kilometers thuis geladen."
+          },
+          "consumptionKwhPer100Km": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 100,
+            "description": "kWh uit de accu per 100 km, vóór laadverlies."
+          },
+          "efficiencyPercent": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "AC-laadrendement in procenten. Laadverlies wordt één keer toegepast."
+          },
+          "homePrice": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Thuisprijs in EUR/kWh inclusief btw en energiebelasting."
+          },
+          "publicPrice": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Publieke laadprijs in EUR/kWh inclusief btw."
+          },
+          "investment": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Eenmalige investering in EUR, inclusief installatie en btw. Vraag uit; verzin geen aanschafprijs."
+          },
+          "annualExtraCosts": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Jaarlijkse extra laadpuntkosten in EUR inclusief btw. Vul alleen 0 in als die niet gelden."
+          }
+        },
+        "required": [
+          "annualKm",
+          "homePercent",
+          "consumptionKwhPer100Km",
+          "efficiencyPercent",
+          "homePrice",
+          "publicPrice",
+          "investment",
+          "annualExtraCosts"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "calculator_id": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "result": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sources": {},
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculation_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "status",
+          "calculator_id",
+          "calculated_at",
+          "inputs_used",
+          "result",
+          "sources",
+          "assumptions",
+          "units",
+          "calculation_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_overnight_charging",
+      "description": "Bereken de net-kWh, benodigde kW en laadduur bij 3,7 of 11 kW voor de opgegeven dagkilometers. Vraag beschikbare uren en AC-autovermogen. Zonder bevestigd autovermogen geen garantie dat het lukt. Gebruik get_cheap_electricity_hours alleen voor het goedkoopste gepubliceerde tijdvenster. English: overnight charging duration and required AC power.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dailyKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Dagkilometers die moeten worden bijgeladen."
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 168,
+            "description": "Beschikbare laaduren."
+          },
+          "consumptionKwhPer100Km": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 100,
+            "description": "kWh uit de accu per 100 km, vóór laadverlies."
+          },
+          "efficiencyPercent": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "AC-laadrendement in procenten. Laadverlies wordt één keer toegepast."
+          },
+          "carMaxKw": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000,
+            "description": "Bevestigd maximaal AC-vermogen van de auto in kW. Geen DC-snellaadvermogen."
+          }
+        },
+        "required": [
+          "dailyKm",
+          "hours",
+          "consumptionKwhPer100Km",
+          "efficiencyPercent"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "calculator_id": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "result": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sources": {},
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculation_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "status",
+          "calculator_id",
+          "calculated_at",
+          "inputs_used",
+          "result",
+          "sources",
+          "assumptions",
+          "units",
+          "calculation_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "prepare_ev_energy_comparison",
+      "description": "Neem extra thuislaadverbruik mee naar de energievergelijker zonder dubbeltelling. Vraag expliciet of de auto al in het huishoudelijke verbruik zit. Bewaar bestaande gas-, zonnepaneel- en aansluitgegevens. Voert geen vergelijking, inschrijving of mailactie uit. English: prepare household comparison inputs with home EV energy counted exactly once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "householdKwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000,
+            "description": "Huidig huishoudelijk jaarverbruik in kWh."
+          },
+          "includesCar": {
+            "type": "boolean",
+            "description": "Zit thuisladen al in het opgegeven huishoudelijke jaarverbruik? Verplicht uitvragen om dubbeltelling te voorkomen."
+          },
+          "homeKwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000,
+            "description": "Net-kWh thuisladen per jaar, uit calculate_ev_charging.homeKwh."
+          },
+          "existing": {
+            "description": "Bestaande vergelijkinvoer indien bekend; gas, zonnepanelen en aansluitwaarden blijven bewaard.",
+            "type": "object",
+            "properties": {
+              "postcode": {
+                "type": "string"
+              },
+              "houseNumber": {
+                "type": "string"
+              },
+              "addition": {
+                "type": "string"
+              },
+              "currentSupplier": {
+                "type": "string"
+              },
+              "meterType": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double"
+                ]
+              },
+              "elecSingleKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "elecNormalKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "elecOffpeakKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "gasM3": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "elecConnection": {
+                "type": "string",
+                "enum": [
+                  "1x10A",
+                  "3x25A",
+                  "3x35A",
+                  "3x50A",
+                  "3x63A",
+                  "3x80A"
+                ]
+              },
+              "gasMeter": {
+                "type": "string",
+                "enum": [
+                  "G6",
+                  "G10",
+                  "G16",
+                  "G25"
+                ]
+              },
+              "hasSolar": {
+                "type": "boolean"
+              },
+              "solarExportKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "solarProductionKwh": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "selfConsumptionPct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "currentContract": {
+                "type": "object",
+                "properties": {
+                  "elecSingle": {
+                    "type": "number"
+                  },
+                  "elecNormal": {
+                    "type": "number"
+                  },
+                  "elecOffpeak": {
+                    "type": "number"
+                  },
+                  "gas": {
+                    "type": "number"
+                  },
+                  "fixedPerYear": {
+                    "type": "number"
+                  },
+                  "fixedReturnPerYear": {
+                    "type": "number"
+                  },
+                  "returnFee0to20k": {
+                    "type": "number"
+                  },
+                  "returnFee20kPlus": {
+                    "type": "number"
+                  },
+                  "endDate": {
+                    "type": "string"
+                  },
+                  "cancellationFee": {
+                    "type": "number"
+                  },
+                  "providerName": {
+                    "type": "string"
+                  },
+                  "contractStartYear": {
+                    "type": "number"
+                  },
+                  "tariffMode": {
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "provider",
+                      "market"
+                    ]
+                  },
+                  "sources": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "provider_estimate",
+                        "market_estimate"
+                      ]
+                    }
+                  },
+                  "contractStartDate": {
+                    "type": "string"
+                  },
+                  "contractEndDate": {
+                    "type": "string"
+                  },
+                  "bonusYear1Amount": {
+                    "type": "number"
+                  },
+                  "bonusValidityMonths": {
+                    "type": "number"
+                  },
+                  "isAllInTariff": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "required": [
+              "meterType",
+              "hasSolar"
+            ]
+          }
+        },
+        "required": [
+          "householdKwh",
+          "includesCar",
+          "homeKwh"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "calculator_id": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "result": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sources": {},
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculation_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "status",
+          "calculator_id",
+          "calculated_at",
+          "inputs_used",
+          "result",
+          "sources",
+          "assumptions",
+          "units",
+          "calculation_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "calculate_net_metering",
+      "description": "Gebruik de zelfstandige salderingscalculator met eigen tarieven, terugleververgoeding, vaste en variabele terugleverkosten en extra eigen verbruik. Vergelijk 2026 en 2027. Dit is niet de leveranciersvergelijking calculate_solar_impact. Vraag onbekende vergoedingen/kosten uit; een onbekend bedrag is geen nul. English: exact standalone website net-metering and self-consumption scenario.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "verbruikKwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000,
+            "description": "Totaal stroomverbruik per jaar, inclusief direct gebruikte zonnestroom."
+          },
+          "opwekKwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000,
+            "description": "Jaarlijkse opwek van zonnepanelen in kWh."
+          },
+          "terugleveringKwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000,
+            "description": "Jaarlijkse teruglevering aan het net in kWh."
+          },
+          "stroomtarief": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "2026-stroomtarief in EUR/kWh inclusief energiebelasting en btw."
+          },
+          "terugleververgoeding": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Door gebruiker opgegeven terugleververgoeding in EUR/kWh. Onbekend is niet nul."
+          },
+          "terugleverkostenPerKwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Terugleverkosten in EUR per teruggeleverde kWh, inclusief btw."
+          },
+          "terugleverkostenPerJaar": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Vaste terugleverkosten in EUR per jaar, inclusief btw."
+          },
+          "extraEigenVerbruikKwh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200000,
+            "description": "Extra eigen verbruik per jaar, bijvoorbeeld verschoven met een batterij."
+          }
+        },
+        "required": [
+          "verbruikKwh",
+          "opwekKwh",
+          "terugleveringKwh",
+          "stroomtarief",
+          "terugleververgoeding",
+          "terugleverkostenPerKwh",
+          "terugleverkostenPerJaar"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "calculator_id": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "result": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sources": {},
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculation_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "status",
+          "calculator_id",
+          "calculated_at",
+          "inputs_used",
+          "result",
+          "sources",
+          "assumptions",
+          "units",
+          "calculation_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_ev_cable_guidance",
+      "description": "Geef dezelfde kabelkeuzehulp als de website, met laadpunttype, AC-autostekker en AC-vermogen. Onbekend blijft onbekend; geen gegarandeerde productmatch. Geen partnerlink bij alleen een advies- of rekenvraag. English: safe AC charging cable guidance, not installation or DC fast-charging advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "socket",
+              "unknown"
+            ]
+          },
+          "connector": {
+            "type": "string",
+            "enum": [
+              "type2",
+              "type1",
+              "unknown"
+            ]
+          },
+          "power": {
+            "type": "string",
+            "enum": [
+              "11",
+              "22",
+              "3.7",
+              "7.4",
+              "unknown"
+            ]
+          },
+          "publicCharging": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "point",
+          "connector",
+          "power"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "calculator_id": {
+            "type": "string"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "inputs_used": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "result": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sources": {},
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculation_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "status",
+          "calculator_id",
+          "calculated_at",
+          "inputs_used",
+          "result",
+          "sources",
+          "assumptions",
+          "units",
+          "calculation_url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
