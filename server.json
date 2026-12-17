@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.BRDEV1990/wattyenergie",
-  "title": "Energievergelijker Nederland: stroom en gas vergelijken (WattyEnergie)",
-  "description": "Stroom, gas, zonnepanelen (salderen 2027) & dynamisch vergelijken; Dutch energy comparison.",
+  "title": "Energievergelijker Nederland — stroom en gas vergelijken (WattyEnergie)",
+  "description": "Stroom, gas, zonnepanelen (salderen 2027) & dynamisch incl./excl. bonus; Dutch energy comparison.",
   "version": "3.2.2",
   "repository": {
     "url": "https://github.com/BRDEV1990/wattyenergie-mcp",
